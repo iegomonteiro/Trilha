@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilha</title>
+<meta name="claude:search" content="Gerenciador de tarefas de trabalho em português. Cada tarefa tem uma lista de passos que você marca, e a porcentagem de conclusão é calculada sozinha. Visual claro e leve, com lista de tarefas, prazo, prioridade e anel de progresso. Gera relatório em Excel ou PDF com as tarefas concluídas por dia. Parecido com um to-do list ou checklist de projeto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: lista de tarefas à esquerda, tarefa aberta com passos e anel de progresso à direita; uma coluna no celular. */
+  :root {
+    --bg: #F5F7FB;
+    --surface: #FFFFFF;
+    --surface-2: #EDF1F7;
+    --line: #E0E6EF;
+    --fg: #152033;
+    --muted: #5A6980;
+    --accent: #3558E8;
+    --accent-soft: #E7ECFF;
+    --accent-fg: #FFFFFF;
+    --ok: #12895A;
+    --ok-soft: #DCF3E7;
+    --warn: #A86A0C;
+    --warn-soft: #FBEFD6;
+    --bad: #C93434;
+    --bad-soft: #FCE3E3;
+    --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1420;
+      --surface: #151D2C;
+      --surface-2: #1D2739;
+      --line: #27334B;
+      --fg: #E8EDF6;
+      --muted: #93A1BC;
+      --accent: #7F99FF;
+      --accent-soft: #212E5A;
+      --accent-fg: #0E1420;
+      --ok: #4CCB94;
+      --ok-soft: #12332A;
+      --warn: #E3B44D;
+      --warn-soft: #382C12;
+      --bad: #FF8080;
+      --bad-soft: #3A1B1F;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1420;
+    --surface: #151D2C;
+    --surface-2: #1D2739;
+    --line: #27334B;
+    --fg: #E8EDF6;
+    --muted: #93A1BC;
+    --accent: #7F99FF;
+    --accent-soft: #212E5A;
+    --accent-fg: #0E1420;
+    --ok: #4CCB94;
+    --ok-soft: #12332A;
+    --warn: #E3B44D;
+    --warn-soft: #382C12;
+    --bad: #FF8080;
+    --bad-soft: #3A1B1F;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: 20px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* topo */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 20px/1 var(--font-display); letter-spacing: -0.01em; }
+  .brand-mark { width: 30px; height: 30px; flex: none; }
+  .top-actions { display: flex; align-items: center; gap: 14px; }
+  .sync { color: var(--muted); font-size: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 38px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); font-weight: 500;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+  .btn-quiet { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn-danger { color: var(--bad); }
+  .btn-danger-solid { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+  .btn-danger-solid:hover { background: var(--bad); filter: brightness(1.08); }
+
+  /* visão geral */
+  .overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 8px 32px; align-items: end; margin: 28px 0 22px; }
+  .eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .ov-line { margin-top: 4px; font: 600 26px/1.2 var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+  .ov-bar { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; }
+  .ov-bar .bar { flex: 1; min-width: 0; }
+  .ov-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .num { font: 600 15px var(--font-display); font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: right; }
+  @media (max-width: 720px) {
+    .overview { grid-template-columns: minmax(0, 1fr); }
+    .ov-line { font-size: 22px; }
+  }
+
+  .bar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .35s ease; }
+  [data-k="done"] .bar > i, .bar.is-done > i { background: var(--ok); }
+
+  /* grade principal */
+  .grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .grid > * { min-width: 0; }
+  @media (max-width: 899px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .grid[data-view="list"] .detail { display: none; }
+    .grid[data-view="detail"] .side { display: none; }
+  }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+
+  /* lista lateral */
+  .side-head { padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    min-height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line);
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 500;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .chip .n { font-variant-numeric: tabular-nums; margin-left: 4px; opacity: .8; }
+
+  .new-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .new-form input { flex: 1 1 160px; min-width: 0; }
+
+  .field {
+    min-height: 38px; padding: 7px 11px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); width: 100%;
+  }
+  .field:hover { border-color: var(--muted); }
+  .field:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .list { display: flex; flex-direction: column; }
+  .item {
+    display: flex; flex-direction: column; gap: 9px; text-align: left; width: 100%;
+    padding: 14px 16px; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  }
+  .item:last-child { border-bottom: 0; border-radius: 0 0 14px 14px; }
+  .item:hover { background: var(--surface-2); }
+  .item[aria-current="true"] { background: var(--accent-soft); }
+  .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .item-title {
+    font-weight: 500; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .item-title.untitled { color: var(--muted); font-style: italic; }
+  .item-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+  .tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 500; background: var(--surface-2); color: var(--muted); }
+  .tag.bad { background: var(--bad-soft); color: var(--bad); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .empty { padding: 28px 18px; color: var(--muted); text-align: center; text-wrap: balance; }
+
+  /* detalhe */
+  .detail { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 22px; }
+  @media (max-width: 560px) { .detail { padding: 18px 16px 20px; } }
+  .detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .back { display: none; }
+  @media (max-width: 899px) { .back { display: inline-flex; } }
+  .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 500; background: var(--surface-2); color: var(--muted); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill[data-k="doing"] { background: var(--accent-soft); color: var(--accent); }
+  .pill[data-k="done"] { background: var(--ok-soft); color: var(--ok); }
+
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap-reverse; }
+  .head-main { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .title-in {
+    width: 100%; border: 1px solid transparent; border-radius: 8px; background: transparent;
+    font: 600 26px/1.2 var(--font-display); letter-spacing: -0.015em; padding: 4px 8px; margin-left: -8px; width: calc(100% + 8px);
+  }
+  .title-in::placeholder { color: var(--muted); font-weight: 500; }
+  .title-in:hover { border-color: var(--line); }
+  .title-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--bg); }
+  .meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .meta label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; max-width: 220px; }
+  .lbl { font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+  .ring-wrap { position: relative; width: 112px; height: 112px; flex: none; }
+  .ring { width: 100%; height: 100%; display: block; }
+  .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 8; }
+  .ring-arc { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray .4s ease, stroke .2s; }
+  .ring-arc[data-p="0"] { opacity: 0; }
+  .ring.is-done .ring-arc { stroke: var(--ok); }
+  .ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring-pct { font: 700 26px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .ring-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  textarea.field { resize: vertical; min-height: 76px; line-height: 1.5; }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .section-head h2 { margin: 0; font: 600 17px/1.3 var(--font-display); }
+  .section-head .count { color: var(--muted); font-size: 13px; margin-left: 8px; font-weight: 400; font-family: var(--font-body); }
+
+  .steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
+  .step { display: flex; align-items: flex-start; gap: 10px; padding: 6px 4px 6px 0; border-bottom: 1px solid var(--line); }
+  .step:last-child { border-bottom: 0; }
+  .step .del { opacity: 0; }
+  .step:hover .del, .step:focus-within .del { opacity: 1; }
+  @media (hover: none) { .step .del { opacity: 1; } }
+  .check {
+    appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 6px 0 0 4px;
+    border-radius: 7px; border: 1.8px solid var(--muted); background: var(--surface); cursor: pointer;
+    display: grid; place-content: center; transition: background .15s, border-color .15s;
+  }
+  .check::after {
+    content: ""; width: 10px; height: 5px; border-left: 2.2px solid var(--accent-fg); border-bottom: 2.2px solid var(--accent-fg);
+    transform: rotate(-45deg) translate(1px, -1px) scale(0); transition: transform .15s;
+  }
+  .check:checked { background: var(--ok); border-color: var(--ok); }
+  .check:checked::after { transform: rotate(-45deg) translate(1px, -1px) scale(1); }
+  .check:checked { --accent-fg: #FFFFFF; }
+  .step-text {
+    flex: 1; min-width: 0; resize: none; overflow: hidden; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; padding: 6px 8px; line-height: 1.45; font-size: 15px;
+  }
+  .step-text:hover { border-color: var(--line); }
+  .step-text:focus { outline: none; border-color: var(--accent); background: var(--bg); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .step.is-done .step-text { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); }
+  .icon-btn { flex: none; width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); display: grid; place-content: center; margin-top: 2px; }
+  .icon-btn:hover { background: var(--bad-soft); color: var(--bad); }
+  .icon-btn svg { width: 16px; height: 16px; }
+
+  .add-step { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .add-step input { flex: 1 1 200px; min-width: 0; }
+  .no-steps { color: var(--muted); padding: 14px 0 2px; }
+
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); }
+  .foot-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .foot small { color: var(--muted); }
+
+  .placeholder { padding: 60px 24px; text-align: center; color: var(--muted); }
+
+  /* login */
+  .auth { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); padding: 16px; overflow-y: auto; }
+  .auth[hidden] { display: none; }
+  .auth-card { width: 100%; max-width: 380px; padding: 28px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-sub { margin: 0; color: var(--muted); }
+  .auth form { display: flex; flex-direction: column; gap: 12px; }
+  .auth label { display: flex; flex-direction: column; gap: 4px; }
+  .auth .btn { width: 100%; min-height: 42px; }
+  .auth-msg { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted); }
+  .auth-msg[data-k="error"] { color: var(--bad); }
+  .auth-msg[data-k="ok"] { color: var(--ok); }
+
+  dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); padding: 0; width: min(440px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgba(10, 16, 28, .5); }
+  .rep-box { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .rep-box h2 { margin: 0; font: 600 19px/1.3 var(--font-display); }
+  .rep-sub { margin: 0; color: var(--muted); }
+  .rep-dates { display: flex; gap: 12px; }
+  .rep-dates label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .rep-sum { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--accent)"></rect>
+        <path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--accent-fg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      Trilha
+    </div>
+    <div class="top-actions">
+      <span class="sync" id="sync" aria-live="polite"></span>
+      <button class="btn" id="btn-rep" type="button">Relatório</button>
+      <button class="btn btn-primary" id="btn-new" type="button">+ Nova tarefa</button>
+      <span class="sync" id="user-mail"></span>
+      <button class="btn btn-quiet" id="btn-logout" type="button" hidden>Sair</button>
+    </div>
+  </header>
+
+  <section class="overview" aria-label="Visão geral">
+    <div>
+      <div class="eyebrow" id="today"></div>
+      <div class="ov-line" id="ov-line">Carregando suas tarefas…</div>
+    </div>
+    <div class="ov-bar">
+      <span class="ov-label">Progresso geral</span>
+      <div class="bar" id="ov-bar"><i id="ov-fill" style="width:0%"></i></div>
+      <span class="num" id="ov-pct">0%</span>
+    </div>
+  </section>
+
+  <main class="grid" id="grid" data-view="list">
+    <aside class="side panel">
+      <div class="side-head">
+        <div class="filters" id="filters" role="group" aria-label="Filtrar tarefas"></div>
+        <div id="new-slot"></div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+    <section class="detail panel" id="detail" aria-live="off"></section>
+  </main>
+  <dialog id="rep" aria-label="Relatório">
+    <div class="rep-box">
+      <h2>Relatório de tarefas</h2>
+      <p class="rep-sub">Mostra o que foi concluído em cada dia. Deixe as datas em branco para ver tudo.</p>
+      <div class="rep-dates">
+        <label><span class="lbl">De</span><input class="field" type="date" id="rep-from"></label>
+        <label><span class="lbl">Até</span><input class="field" type="date" id="rep-to"></label>
+      </div>
+      <div class="rep-sum" id="rep-sum" aria-live="polite"></div>
+      <div class="foot-group">
+        <button class="btn btn-primary" id="rep-xlsx" type="button">Baixar Excel</button>
+        <button class="btn" id="rep-pdf" type="button">Baixar PDF</button>
+        <button class="btn btn-quiet" id="rep-close" type="button">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<div class="auth" id="auth" hidden>
+  <div class="auth-card panel">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--accent)"></rect>
+        <path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--accent-fg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      Trilha
+    </div>
+    <p class="auth-sub">Entre para acessar suas tarefas de qualquer aparelho. Cada pessoa vê apenas as próprias tarefas.</p>
+    <form id="auth-form">
+      <label><span class="lbl">E-mail</span><input class="field" id="auth-email" type="email" required autocomplete="email" placeholder="voce@empresa.com.br"></label>
+      <label><span class="lbl">Senha</span><input class="field" id="auth-pass" type="password" required minlength="6" autocomplete="current-password" placeholder="Sua senha"></label>
+      <p class="auth-msg" id="auth-msg" aria-live="polite"></p>
+      <button class="btn btn-primary" id="auth-login" type="submit">Entrar</button>
+      <button class="btn" id="auth-signup" type="button">Criar conta</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ===== CONFIGURAÇÃO DO BANCO DE DADOS (Supabase) =====
+     Preencha com os dados do seu projeto em supabase.com:
+     Project Settings > Data API  -> Project URL
+     Project Settings > API Keys  -> Publishable key (sb_publishable_...)
+     A publishable key é pública por design: quem protege os dados são as
+     regras de segurança (RLS) criadas pelo arquivo setup.sql.
+     NUNCA coloque aqui a secret key (sb_secret_...). */
+  var SUPABASE_URL = "https://jowfpljlpwcpxssphbaw.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_Gne8V4mHHab0jPKHapujdA_8thRAIn7";
+
+  /* ---------- utilidades ---------- */
+  var $ = function (s) { return document.querySelector(s); };
+  var rid = function () { return Math.random().toString(36).slice(2, 9); };
+  function isoDate(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  var TODAY = isoDate(new Date());
+
+  function h(tag, props) {
+    var e = document.createElement(tag);
+    props = props || {};
+    for (var k in props) {
+      var v = props[k];
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k === "value") e.value = v;
+      else if (k === "checked") e.checked = !!v;
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else e.setAttribute(k, v);
+    }
+    var kids = Array.prototype.slice.call(arguments, 2);
+    (function add(list) {
+      list.forEach(function (c) {
+        if (c == null || c === false) return;
+        if (Array.isArray(c)) return add(c);
+        e.append(c.nodeType ? c : document.createTextNode(String(c)));
+      });
+    })(kids);
+    return e;
+  }
+
+  function fmtDue(s) {
+    if (!s) return "";
+    var p = s.split("-").map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
+  }
+
+  var pct = function (t) {
+    if (!t.steps.length) return 0;
+    return Math.round(t.steps.filter(function (s) { return s.done; }).length / t.steps.length * 100);
+  };
+  var doneCount = function (t) { return t.steps.filter(function (s) { return s.done; }).length; };
+  function statusOf(t) {
+    var p = pct(t);
+    if (!t.steps.length) return { k: "none", l: "Sem passos" };
+    if (p === 100) return { k: "done", l: "Concluída" };
+    if (p === 0) return { k: "todo", l: "A fazer" };
+    return { k: "doing", l: "Em andamento" };
+  }
+  var PRIO = { baixa: "Baixa", media: "Média", alta: "Alta" };
+
+  function normalize(id, v) {
+    return {
+      id: id,
+      title: String(v.title || ""),
+      notes: String(v.notes || ""),
+      due: String(v.due || ""),
+      prio: PRIO[v.prio] ? v.prio : "media",
+      steps: Array.isArray(v.steps) ? v.steps.map(function (s) {
+        return { id: String(s.id || rid()), text: String(s.text || ""), done: !!s.done, doneAt: Number(s.doneAt) || 0 };
+      }) : [],
+      createdAt: Number(v.createdAt) || 0
+    };
+  }
+
+  /* ---------- estado ---------- */
+  var state = {
+    tasks: {},
+    selected: null,
+    filter: "all",
+    view: "list",
+    showNew: false,
+    confirmDelete: false,
+    loaded: false,
+    loadNote: ""
+  };
+  var sb = null;
+  var currentUser = null;
+  var dirty = new Set();
+  var timers = {};
+  var writers = {};
+
+  function realIds() { return Object.keys(state.tasks); }
+  function getTask(id) { return state.tasks[id] || null; }
+  function allTasks() { return realIds().map(function (k) { return state.tasks[k]; }); }
+
+  function sortedTasks(list) {
+    return list.slice().sort(function (a, b) {
+      var da = pct(a) === 100 && a.steps.length ? 1 : 0;
+      var db = pct(b) === 100 && b.steps.length ? 1 : 0;
+      if (da !== db) return da - db;
+      if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
+      if (a.due && !b.due) return -1;
+      if (!a.due && b.due) return 1;
+      return b.createdAt - a.createdAt;
+    });
+  }
+  function filtered() {
+    var list = allTasks();
+    if (state.filter === "open") list = list.filter(function (t) { return !(t.steps.length && pct(t) === 100); });
+    if (state.filter === "done") list = list.filter(function (t) { return t.steps.length && pct(t) === 100; });
+    return sortedTasks(list);
+  }
+
+  /* ---------- persistência (Supabase) e login ---------- */
+  function setSync(kind) {
+    var el = $("#sync");
+    var txt = "";
+    if (kind === "saving") txt = "Salvando…";
+    else if (kind === "error") txt = "Não foi possível salvar";
+    else if (currentUser) txt = "Salvo na sua conta";
+    el.textContent = txt;
+  }
+
+  function schedule(id, delay) {
+    dirty.add(id);
+    clearTimeout(timers[id]);
+    setSync("saving");
+    timers[id] = setTimeout(function () { timers[id] = null; flush(id); }, delay == null ? 600 : delay);
+  }
+
+  async function flush(id) {
+    if (!sb || !currentUser) { dirty.delete(id); setSync("error"); return; }
+    var w = writers[id] || (writers[id] = { busy: false, again: false });
+    if (w.busy) { w.again = true; return; }
+    w.busy = true;
+    try {
+      do {
+        w.again = false;
+        var t = state.tasks[id];
+        if (!t) break;
+        var body = {
+          id: t.id,
+          user_id: currentUser.id,
+          title: t.title,
+          notes: t.notes,
+          due: t.due || null,
+          prio: t.prio,
+          steps: t.steps,
+          created_at: new Date(t.createdAt || Date.now()).toISOString(),
+          updated_at: new Date().toISOString()
+        };
+        var res = await sb.from("tasks").upsert(body);
+        if (res.error) throw res.error;
+      } while (w.again);
+      if (!timers[id]) dirty.delete(id);
+      setSync();
+    } catch (e) {
+      setSync("error");
+    } finally {
+      w.busy = false;
+    }
+  }
+
+  async function removeTask(id) {
+    delete state.tasks[id];
+    dirty.delete(id);
+    clearTimeout(timers[id]);
+    timers[id] = null;
+    state.selected = null;
+    state.view = "list";
+    state.confirmDelete = false;
+    renderAll();
+    if (sb && currentUser) {
+      var res = await sb.from("tasks").delete().eq("id", id);
+      setSync(res.error ? "error" : undefined);
+    }
+  }
+
+  async function loadTasks() {
+    state.loaded = false;
+    state.loadNote = "";
+    renderAll();
+    var res = await sb.from("tasks").select("*").order("created_at", { ascending: true });
+    if (res.error) {
+      state.loadNote = "Não foi possível carregar suas tarefas. Verifique a conexão e recarregue a página.";
+      renderAll();
+      return;
+    }
+    var next = {};
+    (res.data || []).forEach(function (row) {
+      next[row.id] = normalize(row.id, {
+        title: row.title, notes: row.notes, due: row.due || "", prio: row.prio,
+        steps: row.steps, createdAt: Date.parse(row.created_at) || 0
+      });
+    });
+    dirty.forEach(function (id) { if (state.tasks[id]) next[id] = state.tasks[id]; });
+    state.tasks = next;
+    state.loaded = true;
+    renderAll();
+  }
+
+  function setAuthMsg(txt, kind) {
+    var el = $("#auth-msg");
+    el.textContent = txt || "";
+    if (kind) el.setAttribute("data-k", kind); else el.removeAttribute("data-k");
+  }
+  function showAuth() { $("#auth").hidden = false; }
+  function hideAuth() { $("#auth").hidden = true; setAuthMsg(""); }
+
+  function handleSession(session) {
+    var user = session && session.user ? session.user : null;
+    if (user) {
+      var same = currentUser && currentUser.id === user.id;
+      currentUser = user;
+      $("#user-mail").textContent = user.email || "";
+      $("#btn-logout").hidden = false;
+      hideAuth();
+      if (!same) loadTasks();
+    } else {
+      currentUser = null;
+      state.tasks = {};
+      state.selected = null;
+      state.loaded = false;
+      $("#user-mail").textContent = "";
+      $("#btn-logout").hidden = true;
+      showAuth();
+      renderAll();
+    }
+  }
+
+  function authErrorText(e) {
+    var m = (e && e.message) || "";
+    if (/invalid login credentials/i.test(m)) return "E-mail ou senha incorretos.";
+    if (/already registered/i.test(m)) return "Este e-mail já tem conta. Use o botão Entrar.";
+    if (/password should be at least/i.test(m)) return "A senha precisa ter pelo menos 6 caracteres.";
+    if (/email not confirmed/i.test(m)) return "Confirme seu e-mail pelo link que foi enviado e depois entre.";
+    return m || "Não foi possível concluir. Tente de novo.";
+  }
+
+  function initAuth() {
+    var configured = SUPABASE_URL.indexOf("https://") === 0 && SUPABASE_KEY.indexOf("COLE_AQUI") !== 0;
+    if (!configured || !window.supabase) {
+      state.loadNote = "Falta configurar a conexão com o banco de dados neste arquivo.";
+      showAuth();
+      setAuthMsg("Falta configurar a conexão com o banco de dados (Supabase) neste arquivo.", "error");
+      renderAll();
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    $("#auth-form").addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      setAuthMsg("Entrando…");
+      var res = await sb.auth.signInWithPassword({
+        email: $("#auth-email").value.trim(),
+        password: $("#auth-pass").value
+      });
+      if (res.error) setAuthMsg(authErrorText(res.error), "error");
+    });
+    $("#auth-signup").addEventListener("click", async function () {
+      var form = $("#auth-form");
+      if (!form.reportValidity()) return;
+      setAuthMsg("Criando conta…");
+      var res = await sb.auth.signUp({
+        email: $("#auth-email").value.trim(),
+        password: $("#auth-pass").value
+      });
+      if (res.error) { setAuthMsg(authErrorText(res.error), "error"); return; }
+      if (!res.data.session) {
+        setAuthMsg("Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.", "ok");
+      }
+    });
+    $("#btn-logout").addEventListener("click", async function () {
+      await sb.auth.signOut();
+    });
+
+    sb.auth.getSession().then(function (res) {
+      handleSession(res.data ? res.data.session : null);
+    });
+    sb.auth.onAuthStateChange(function (_event, session) { handleSession(session); });
+  }
+
+  /* ---------- ações ---------- */
+  function select(id) {
+    state.selected = id;
+    state.view = "detail";
+    state.confirmDelete = false;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function createTask(title) {
+    var t = { id: "t" + Date.now().toString(36) + rid(), title: title, notes: "", due: "", prio: "media", steps: [], createdAt: Date.now() };
+    state.tasks[t.id] = t;
+    state.loaded = true;
+    state.selected = t.id;
+    state.view = "detail";
+    state.showNew = false;
+    state.filter = "all";
+    renderAll();
+    schedule(t.id, 0);
+    var ni = $("#f-newstep");
+    if (ni) ni.focus();
+    window.scrollTo(0, 0);
+  }
+
+  function touch(t) {
+    schedule(t.id);
+  }
+
+  function addStep(t, text) {
+    text = text.trim();
+    if (!text) return;
+    t.steps.push({ id: rid(), text: text, done: false });
+    touch(t);
+    renderAll();
+    var ni = $("#f-newstep");
+    if (ni) ni.focus();
+  }
+
+  /* ---------- renderização ---------- */
+  function autosize(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
+
+  function renderAll() {
+    var a = document.activeElement;
+    var focusId = a && a.id ? a.id : null;
+    var selStart = null, selEnd = null;
+    if (focusId && typeof a.selectionStart === "number") { try { selStart = a.selectionStart; selEnd = a.selectionEnd; } catch (e) {} }
+
+    if (!getTask(state.selected)) {
+      var first = sortedTasks(allTasks())[0];
+      state.selected = first ? first.id : null;
+    }
+    if (!state.loaded) state.view = "list";
+
+    $("#grid").setAttribute("data-view", state.view);
+    renderOverview();
+    renderFilters();
+    renderNew();
+    renderList();
+    renderDetail();
+    setSync();
+
+    if (focusId) {
+      var el = document.getElementById(focusId);
+      if (el && el !== document.activeElement) {
+        el.focus({ preventScroll: true });
+        if (selStart != null && typeof el.setSelectionRange === "function") { try { el.setSelectionRange(selStart, selEnd); } catch (e) {} }
+      }
+    }
+  }
+
+  function renderOverview() {
+    $("#today").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    var line = $("#ov-line");
+    if (!state.loaded) {
+      line.textContent = state.loadNote || "Carregando suas tarefas…";
+      $("#ov-fill").style.width = "0%";
+      $("#ov-pct").textContent = "0%";
+      return;
+    }
+    var list = allTasks();
+    var steps = 0, done = 0, finished = 0;
+    list.forEach(function (t) {
+      steps += t.steps.length;
+      done += doneCount(t);
+      if (t.steps.length && pct(t) === 100) finished++;
+    });
+    var open = list.length - finished;
+    var p = steps ? Math.round(done / steps * 100) : 0;
+    var txt;
+    if (!list.length) txt = "Nenhuma tarefa ainda";
+    else if (!open) txt = "Tudo concluído por aqui";
+    else txt = open + (open === 1 ? " tarefa em aberto" : " tarefas em aberto") + (finished ? ", " + finished + (finished === 1 ? " concluída" : " concluídas") : "");
+    line.textContent = txt;
+    $("#ov-fill").style.width = p + "%";
+    $("#ov-bar").className = "bar" + (steps && p === 100 ? " is-done" : "");
+    $("#ov-pct").textContent = p + "%";
+  }
+
+  function renderFilters() {
+    var list = allTasks();
+    var fin = list.filter(function (t) { return t.steps.length && pct(t) === 100; }).length;
+    var defs = [["all", "Todas", list.length], ["open", "Em aberto", list.length - fin], ["done", "Concluídas", fin]];
+    var box = $("#filters");
+    box.replaceChildren.apply(box, defs.map(function (d) {
+      return h("button", {
+        class: "chip", type: "button", "aria-pressed": String(state.filter === d[0]),
+        onclick: function () { state.filter = d[0]; renderAll(); }
+      }, d[1], h("span", { class: "n", text: String(d[2]) }));
+    }));
+  }
+
+  function renderNew() {
+    var slot = $("#new-slot");
+    if (!state.showNew) { slot.replaceChildren(); return; }
+    if (slot.firstChild) return;
+    var input = h("input", { class: "field", id: "f-newtask", type: "text", placeholder: "Nome da tarefa", maxlength: "140", "aria-label": "Nome da nova tarefa" });
+    var submit = function () {
+      var v = input.value.trim();
+      if (v) createTask(v);
+    };
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); submit(); }
+      if (e.key === "Escape") { state.showNew = false; renderAll(); }
+    });
+    slot.replaceChildren(h("div", { class: "new-form" },
+      input,
+      h("button", { class: "btn btn-primary", type: "button", onclick: submit }, "Criar"),
+      h("button", { class: "btn btn-quiet", type: "button", onclick: function () { state.showNew = false; renderAll(); } }, "Cancelar")
+    ));
+    input.focus();
+  }
+
+  function dueTag(t) {
+    if (!t.due) return null;
+    var finished = t.steps.length && pct(t) === 100;
+    if (finished) return h("span", { class: "tag", text: fmtDue(t.due) });
+    if (t.due < TODAY) return h("span", { class: "tag bad", text: "Atrasada, " + fmtDue(t.due) });
+    if (t.due === TODAY) return h("span", { class: "tag warn", text: "Vence hoje" });
+    return h("span", { class: "tag", text: "Vence " + fmtDue(t.due) });
+  }
+
+  function renderList() {
+    var box = $("#list");
+    if (!state.loaded) {
+      box.replaceChildren(h("div", { class: "empty", text: state.loadNote || "Carregando…" }));
+      return;
+    }
+    var items = filtered();
+    if (!items.length) {
+      box.replaceChildren(h("div", { class: "empty", text: state.filter === "done" ? "Nenhuma tarefa concluída ainda." : "Nenhuma tarefa em aberto. Crie uma nova para começar." }));
+      return;
+    }
+    box.replaceChildren.apply(box, items.map(function (t) {
+      var p = pct(t), st = statusOf(t);
+      return h("button", {
+        class: "item", type: "button", "data-k": st.k, "data-id": t.id,
+        "aria-current": String(t.id === state.selected),
+        onclick: function () { select(t.id); }
+      },
+        h("div", { class: "item-top" },
+          h("div", { class: "item-title" + (t.title ? "" : " untitled"), text: t.title || "Tarefa sem nome" }),
+          h("div", { class: "num", text: p + "%" })
+        ),
+        h("div", { class: "bar" }, h("i", { style: "width:" + p + "%" })),
+        h("div", { class: "item-meta" },
+          h("span", { text: t.steps.length ? doneCount(t) + " de " + t.steps.length + " passos" : "Sem passos" }),
+          dueTag(t),
+          t.prio === "alta" && !(t.steps.length && p === 100) ? h("span", { class: "tag bad", text: "Prioridade alta" }) : null
+        )
+      );
+    }));
+  }
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function ringEl(p) {
+    var C = 2 * Math.PI * 42;
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("class", "ring" + (p === 100 ? " is-done" : ""));
+    svg.setAttribute("id", "ring");
+    svg.setAttribute("aria-hidden", "true");
+    var bg = document.createElementNS(SVGNS, "circle");
+    bg.setAttribute("class", "ring-bg"); bg.setAttribute("cx", "50"); bg.setAttribute("cy", "50"); bg.setAttribute("r", "42");
+    var arc = document.createElementNS(SVGNS, "circle");
+    arc.setAttribute("class", "ring-arc"); arc.setAttribute("id", "ring-arc");
+    arc.setAttribute("cx", "50"); arc.setAttribute("cy", "50"); arc.setAttribute("r", "42");
+    arc.setAttribute("transform", "rotate(-90 50 50)");
+    arc.setAttribute("stroke-dasharray", (C * p / 100) + " " + C);
+    arc.setAttribute("data-p", String(p));
+    svg.append(bg, arc);
+    return svg;
+  }
+
+  function updateProgress(t) {
+    var p = pct(t), st = statusOf(t), C = 2 * Math.PI * 42;
+    var arc = document.getElementById("ring-arc");
+    if (arc) { arc.setAttribute("stroke-dasharray", (C * p / 100) + " " + C); arc.setAttribute("data-p", String(p)); }
+    var ring = document.getElementById("ring");
+    if (ring) ring.setAttribute("class", "ring" + (p === 100 && t.steps.length ? " is-done" : ""));
+    var rp = document.getElementById("ring-pct"); if (rp) rp.textContent = p + "%";
+    var rs = document.getElementById("ring-sub"); if (rs) rs.textContent = doneCount(t) + " de " + t.steps.length;
+    var pill = document.getElementById("st-pill"); if (pill) { pill.textContent = st.l; pill.setAttribute("data-k", st.k); }
+    var cnt = document.getElementById("steps-count"); if (cnt) cnt.textContent = t.steps.length ? doneCount(t) + " de " + t.steps.length + " concluídos" : "";
+    var all = document.getElementById("btn-all"); if (all) all.hidden = !t.steps.length || p === 100;
+  }
+
+  function renderDetail() {
+    var box = $("#detail");
+    if (!state.loaded) {
+      box.replaceChildren(h("div", { class: "placeholder", text: state.loadNote || "Carregando…" }));
+      return;
+    }
+    var t = getTask(state.selected);
+    if (!t) { box.replaceChildren(h("div", { class: "placeholder", text: "Selecione ou crie uma tarefa." })); return; }
+    var p = pct(t), st = statusOf(t);
+
+    var titleIn = h("input", { class: "title-in", id: "f-title", type: "text", value: t.title, placeholder: "Nome da tarefa", maxlength: "140", "aria-label": "Nome da tarefa" });
+    titleIn.addEventListener("input", function () { t.title = titleIn.value; touch(t); renderList(); });
+
+    var dueIn = h("input", { class: "field", id: "f-due", type: "date", value: t.due });
+    dueIn.addEventListener("change", function () { t.due = dueIn.value; touch(t); renderList(); });
+
+    var prioIn = h("select", { class: "field", id: "f-prio" },
+      Object.keys(PRIO).map(function (k) { return h("option", { value: k, selected: t.prio === k }, PRIO[k]); }));
+    prioIn.value = t.prio;
+    prioIn.addEventListener("change", function () { t.prio = prioIn.value; touch(t); renderList(); });
+
+    var notes = h("textarea", { class: "field", id: "f-notes", placeholder: "Contexto, links, o que foi combinado…", rows: "3", "aria-label": "Descrição" });
+    notes.value = t.notes;
+    notes.addEventListener("input", function () { t.notes = notes.value; touch(t); });
+
+    var stepsList = h("ul", { class: "steps", id: "steps" });
+    t.steps.forEach(function (s) {
+      var cb = h("input", { class: "check", type: "checkbox", id: "c-" + s.id, checked: s.done, "aria-label": "Concluir passo" });
+      var ta = h("textarea", { class: "step-text", id: "s-" + s.id, rows: "1", "aria-label": "Texto do passo" });
+      ta.value = s.text;
+      var row = h("li", { class: "step" + (s.done ? " is-done" : "") });
+      cb.addEventListener("change", function () {
+        s.done = cb.checked; s.doneAt = s.done ? Date.now() : 0;
+        row.classList.toggle("is-done", s.done);
+        touch(t); updateProgress(t); renderList(); renderOverview(); renderFilters();
+      });
+      ta.addEventListener("input", function () { s.text = ta.value; autosize(ta); touch(t); });
+      ta.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); var ni = $("#f-newstep"); if (ni) ni.focus(); }
+      });
+      var del = h("button", { class: "icon-btn del", type: "button", "aria-label": "Remover passo", title: "Remover passo" });
+      del.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+      del.addEventListener("click", function () {
+        t.steps = t.steps.filter(function (x) { return x.id !== s.id; });
+        touch(t); renderAll();
+      });
+      row.append(cb, ta, del);
+      stepsList.append(row);
+    });
+
+    var newStep = h("input", { class: "field", id: "f-newstep", type: "text", placeholder: t.steps.length ? "Adicionar outro passo" : "Primeiro passo desta tarefa", maxlength: "200", "aria-label": "Novo passo" });
+    var doAdd = function () { addStep(t, newStep.value); };
+    newStep.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doAdd(); } });
+
+    var footLeft;
+    if (state.confirmDelete) {
+      footLeft = h("div", { class: "foot-group" },
+        h("button", { class: "btn btn-danger-solid", type: "button", onclick: function () { removeTask(t.id); } }, "Confirmar exclusão"),
+        h("button", { class: "btn btn-quiet", type: "button", onclick: function () { state.confirmDelete = false; renderAll(); } }, "Cancelar"));
+    } else {
+      footLeft = h("button", { class: "btn btn-quiet btn-danger", type: "button", onclick: function () { state.confirmDelete = true; renderAll(); } }, "Excluir tarefa");
+    }
+
+    var allBtn = h("button", { class: "btn", id: "btn-all", type: "button", hidden: !t.steps.length || p === 100 }, "Marcar todos");
+    allBtn.addEventListener("click", function () {
+      t.steps.forEach(function (s) { if (!s.done) { s.done = true; s.doneAt = Date.now(); } });
+      touch(t); renderAll();
+    });
+
+    box.replaceChildren(
+      h("div", { class: "detail-bar" },
+        h("button", { class: "btn btn-quiet back", type: "button", onclick: function () { state.view = "list"; renderAll(); } }, "← Tarefas"),
+        h("span", { class: "pill", id: "st-pill", "data-k": st.k, text: st.l })
+      ),
+      h("div", { class: "head" },
+        h("div", { class: "head-main" },
+          titleIn,
+          h("div", { class: "meta" },
+            h("label", null, h("span", { class: "lbl", text: "Prazo" }), dueIn),
+            h("label", null, h("span", { class: "lbl", text: "Prioridade" }), prioIn)
+          )
+        ),
+        h("div", { class: "ring-wrap", role: "img", "aria-label": "Conclusão da tarefa" },
+          ringEl(p),
+          h("div", { class: "ring-text" },
+            h("div", { class: "ring-pct", id: "ring-pct", text: p + "%" }),
+            h("div", { class: "ring-sub", id: "ring-sub", text: doneCount(t) + " de " + t.steps.length })
+          )
+        )
+      ),
+      h("div", null, h("span", { class: "lbl", text: "Descrição" }), h("div", { style: "height:6px" }), notes),
+      h("div", null,
+        h("div", { class: "section-head" },
+          h("h2", null, "Passos", h("span", { class: "count", id: "steps-count", text: t.steps.length ? doneCount(t) + " de " + t.steps.length + " concluídos" : "" })),
+          allBtn
+        ),
+        t.steps.length ? stepsList : h("div", { class: "no-steps", text: "Quebre a tarefa em passos pequenos. A porcentagem sobe a cada passo marcado." }),
+        h("div", { class: "add-step" }, newStep, h("button", { class: "btn", type: "button", onclick: doAdd }, "Adicionar"))
+      ),
+      h("div", { class: "foot" }, footLeft)
+    );
+    stepsList.querySelectorAll("textarea").forEach(autosize);
+    requestAnimationFrame(function () { stepsList.querySelectorAll("textarea").forEach(autosize); });
+  }
+
+  /* ---------- relatório ---------- */
+  var T_HEAD = ["Data de conclusão", "Tarefa", "Prioridade", "Prazo", "Passos"];
+  var S_HEAD = ["Data", "Tarefa", "Passo concluído"];
+  function loadJs(src) {
+    return new Promise(function (ok, no) {
+      var e = document.createElement("script");
+      e.src = src; e.onload = ok; e.onerror = no;
+      document.head.append(e);
+    });
+  }
+  function brDate(s) { if (!s) return "Sem data"; var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function period(r) {
+    if (!r.from && !r.to) return "Período: todo o histórico";
+    return "Período: " + (r.from ? brDate(r.from) : "início") + " a " + (r.to ? brDate(r.to) : "hoje");
+  }
+  function reportData() {
+    var from = $("#rep-from").value, to = $("#rep-to").value, tasks = [], steps = [];
+    var inR = function (d) { return d ? (!from || d >= from) && (!to || d <= to) : !from && !to; };
+    realIds().forEach(function (id) {
+      var t = state.tasks[id], last = 0;
+      t.steps.forEach(function (s) {
+        if (!s.done) return;
+        last = Math.max(last, s.doneAt || 0);
+        var d = s.doneAt ? isoDate(new Date(s.doneAt)) : "";
+        if (inR(d)) steps.push({ d: d, a: t.title || "Sem nome", b: s.text });
+      });
+      if (t.steps.length && pct(t) === 100) {
+        var dd = last ? isoDate(new Date(last)) : "";
+        if (inR(dd)) tasks.push({ d: dd, a: t.title || "Sem nome", b: PRIO[t.prio], c: t.due ? brDate(t.due) : "", e: t.steps.length });
+      }
+    });
+    var by = function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; };
+    return { tasks: tasks.sort(by), steps: steps.sort(by), from: from, to: to };
+  }
+  function rowsOf(r) {
+    return {
+      t: r.tasks.map(function (x) { return [brDate(x.d), x.a, x.b, x.c, x.e]; }),
+      s: r.steps.map(function (x) { return [brDate(x.d), x.a, x.b]; })
+    };
+  }
+  function repSummary() {
+    var r = reportData(), n = r.tasks.length, m = r.steps.length;
+    $("#rep-sum").textContent = n + (n === 1 ? " tarefa concluída" : " tarefas concluídas") + " e " + m + (m === 1 ? " passo" : " passos") + " no período.";
+    return r;
+  }
+  function saveFile(name, blob) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  async function exportXlsx() {
+    var r = rowsOf(repSummary());
+    try {
+      if (!window.XLSX) await loadJs("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    } catch (e) { $("#rep-sum").textContent = "Não foi possível carregar o gerador de Excel. Verifique a conexão."; return; }
+    var wb = XLSX.utils.book_new();
+    var a = XLSX.utils.aoa_to_sheet([T_HEAD].concat(r.t)), b = XLSX.utils.aoa_to_sheet([S_HEAD].concat(r.s));
+    a["!cols"] = [{ wch: 18 }, { wch: 46 }, { wch: 12 }, { wch: 12 }, { wch: 8 }];
+    b["!cols"] = [{ wch: 12 }, { wch: 40 }, { wch: 60 }];
+    XLSX.utils.book_append_sheet(wb, a, "Tarefas concluídas");
+    XLSX.utils.book_append_sheet(wb, b, "Passos por dia");
+    var out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    saveFile("relatorio-tarefas-" + TODAY + ".xlsx", new Blob([out], { type: "application/octet-stream" }));
+  }
+  async function exportPdf() {
+    var res = repSummary(), r = rowsOf(res);
+    try {
+      if (!window.jspdf) {
+        await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+        await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+      }
+    } catch (e) { $("#rep-sum").textContent = "Não foi possível carregar o gerador de PDF. Verifique a conexão."; return; }
+    var doc = new window.jspdf.jsPDF(), head = { fillColor: [53, 88, 232] };
+    doc.setFontSize(16); doc.text("Relatório de tarefas", 14, 18);
+    doc.setFontSize(10); doc.text(period(res) + "  |  gerado em " + brDate(TODAY), 14, 25);
+    doc.autoTable({ startY: 30, head: [T_HEAD], body: r.t.length ? r.t : [["Nenhuma tarefa concluída no período", "", "", "", ""]], headStyles: head, styles: { fontSize: 9 } });
+    var y = doc.lastAutoTable.finalY + 12;
+    if (y > 260) { doc.addPage(); y = 20; }
+    doc.setFontSize(13); doc.text("Passos concluídos por dia", 14, y);
+    doc.autoTable({ startY: y + 4, head: [S_HEAD], body: r.s.length ? r.s : [["Nenhum passo no período", "", ""]], headStyles: head, styles: { fontSize: 9 } });
+    saveFile("relatorio-tarefas-" + TODAY + ".pdf", doc.output("blob"));
+  }
+  $("#btn-rep").addEventListener("click", function () { repSummary(); $("#rep").showModal(); });
+  $("#rep-from").addEventListener("change", repSummary);
+  $("#rep-to").addEventListener("change", repSummary);
+  $("#rep-xlsx").addEventListener("click", exportXlsx);
+  $("#rep-pdf").addEventListener("click", exportPdf);
+  $("#rep-close").addEventListener("click", function () { $("#rep").close(); });
+
+  /* ---------- início ---------- */
+  $("#btn-new").addEventListener("click", function () {
+    state.showNew = true;
+    state.view = "list";
+    renderAll();
+    var ni = $("#f-newtask");
+    if (ni) ni.focus();
+  });
+  window.addEventListener("resize", function () {
+    document.querySelectorAll(".step-text").forEach(autosize);
+  });
+
+  renderAll();
+  initAuth();
+})();
+</script>
+
+</body>
+</html>
