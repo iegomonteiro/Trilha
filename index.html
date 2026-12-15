@@ -26,6 +26,8 @@
     --warn-soft: #FBEFD6;
     --bad: #C93434;
     --bad-soft: #FCE3E3;
+    --mensal: #7A3FE0;
+    --mensal-soft: #F0E7FD;
     --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
     --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -46,6 +48,8 @@
       --warn-soft: #382C12;
       --bad: #FF8080;
       --bad-soft: #3A1B1F;
+      --mensal: #B794FF;
+      --mensal-soft: #2A1D4A;
       color-scheme: dark;
     }
   }
@@ -65,6 +69,8 @@
     --warn-soft: #382C12;
     --bad: #FF8080;
     --bad-soft: #3A1B1F;
+    --mensal: #B794FF;
+    --mensal-soft: #2A1D4A;
     color-scheme: dark;
   }
 
@@ -276,6 +282,55 @@
   .rep-dates label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .rep-sum { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
 
+
+  /* abas Tarefas / Mensais */
+  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); width: fit-content; margin: 0 0 16px; }
+  .tab { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 500; }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 4px rgba(10,16,28,.14); }
+  .tab .n { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+  .tab[data-tab="mensais"] .n { background: var(--mensal-soft); color: var(--mensal); }
+  @media (max-width: 560px) { .tabs { width: 100%; } .tab { flex: 1; justify-content: center; } }
+
+  /* mensal: roxo só para destacar o que é mensal */
+  .mensal-sufixo { color: var(--mensal); font-weight: 600; }
+  .tag.mensal { background: var(--mensal-soft); color: var(--mensal); }
+  .tag.pausada { background: var(--warn-soft); color: var(--warn); }
+  .item.is-mensal .bar > i { background: var(--mensal); }
+  .item.is-mensal[aria-current="true"] { background: var(--mensal-soft); }
+  [data-k="done"] .bar > i, .bar.is-done > i { background: var(--ok) !important; }
+  .pill.mensal { background: var(--mensal-soft); color: var(--mensal); }
+  .pill.pausada { background: var(--warn-soft); color: var(--warn); }
+  .ring.is-mensal .ring-arc { stroke: var(--mensal); }
+  .ring.is-mensal.is-done .ring-arc { stroke: var(--ok); }
+  .btn-mensal { background: var(--mensal); border-color: var(--mensal); color: #FFFFFF; width: 100%; min-height: 42px; }
+  .btn-mensal:hover { background: var(--mensal); filter: brightness(1.08); }
+  .side-note { color: var(--muted); font-size: 13px; margin: 0; text-wrap: balance; }
+  .title-row { display: flex; align-items: baseline; flex-wrap: wrap; }
+  .title-row .title-in { flex: 1 1 200px; min-width: 0; width: auto; }
+  .title-sufixo { font: 600 26px/1.2 var(--font-display); letter-spacing: -0.015em; color: var(--mensal); white-space: nowrap; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0; }
+  .next-box { padding: 14px 16px; border-radius: 12px; background: var(--mensal-soft); display: flex; flex-direction: column; gap: 3px; }
+  .next-box.is-pausada { background: var(--surface-2); }
+  .next-title { font: 600 17px/1.3 var(--font-display); overflow-wrap: anywhere; }
+  .next-sub { color: var(--muted); font-size: 13px; }
+  .step-num { flex: none; width: 22px; height: 22px; margin: 6px 0 0 4px; border-radius: 7px; background: var(--mensal-soft); color: var(--mensal); display: grid; place-content: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+  .switch-row .sw-main { font-weight: 500; }
+  .switch-row .sw-sub { color: var(--muted); font-size: 13px; }
+  .switch { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); cursor: pointer; position: relative; transition: background .15s; margin: 0; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 4px rgba(10,16,28,.25); transition: left .15s; }
+  .switch:checked { background: var(--mensal); border-color: var(--mensal); }
+  .switch:checked::after { left: 22px; }
+  .hist { display: flex; flex-direction: column; }
+  .hist-row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .hist-row:last-child { border-bottom: 0; }
+  .hist-title { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+  .hist-bar { width: 90px; flex: none; }
+  @media (max-width: 480px) { .hist-bar { display: none; } }
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-radius: 12px; background: var(--mensal-soft); margin: 0 0 16px; flex-wrap: wrap; }
+  .toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; background: #152033; color: #F5F7FB; padding: 11px 18px; border-radius: 99px; font-size: 13.5px; box-shadow: 0 8px 28px rgba(10,16,28,.35); max-width: calc(100vw - 32px); text-align: center; }
+  .toast[hidden] { display: none; }
+
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
   }
@@ -314,6 +369,9 @@
     </div>
   </section>
 
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Tarefas ou mensais"></nav>
+  <div id="banner-slot"></div>
+
   <main class="grid" id="grid" data-view="list">
     <aside class="side panel">
       <div class="side-head">
@@ -341,6 +399,8 @@
     </div>
   </dialog>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <div class="auth" id="auth" hidden>
   <div class="auth-card panel">
@@ -431,6 +491,38 @@
   }
   var PRIO = { baixa: "Baixa", media: "Média", alta: "Alta" };
 
+  /* ---------- meses (tarefas mensais) ---------- */
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
+               "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function monthKeyOf(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+  function monthName(key) { return MESES[Number(String(key).slice(5, 7)) - 1] || ""; }
+  function nextMonthKey(key) {
+    var y = Number(key.slice(0, 4)), m = Number(key.slice(5, 7));
+    if (m === 12) { y++; m = 1; } else m++;
+    return y + "-" + String(m).padStart(2, "0");
+  }
+  var CURRENT_MONTH = monthKeyOf(new Date());
+  var NEXT_MONTH = nextMonthKey(CURRENT_MONTH);
+  /* Regra de nascimento: modelo ativo, já começado, sem registro do mês
+     e não reativado neste mês (reativar vale para o próximo). */
+  function shouldGenerate(tpl, hasOccurrence, monthKey) {
+    return !!(tpl && tpl.active && tpl.startsMonth <= monthKey &&
+              tpl.resumedMonth !== monthKey && !hasOccurrence);
+  }
+  function isMensal(t) { return !!(t && t.monthlyTemplateId && t.monthlyMonth); }
+  function baseTitle(t) {
+    var suf = " - " + monthName(t.monthlyMonth);
+    return t.title.slice(-suf.length) === suf ? t.title.slice(0, -suf.length) : t.title;
+  }
+  function titleNode(t) {
+    if (!isMensal(t)) return t.title || "Tarefa sem nome";
+    var base = baseTitle(t);
+    if (base === t.title) return t.title;
+    return [base || "Tarefa sem nome", h("span", { class: "mensal-sufixo", text: " - " + monthName(t.monthlyMonth) })];
+  }
+
   function normalize(id, v) {
     return {
       id: id,
@@ -441,6 +533,22 @@
       steps: Array.isArray(v.steps) ? v.steps.map(function (s) {
         return { id: String(s.id || rid()), text: String(s.text || ""), done: !!s.done, doneAt: Number(s.doneAt) || 0 };
       }) : [],
+      monthlyTemplateId: v.monthlyTemplateId || null,
+      monthlyMonth: v.monthlyMonth || null,
+      createdAt: Number(v.createdAt) || 0
+    };
+  }
+
+  function normalizeTemplate(id, v) {
+    return {
+      id: id,
+      title: String(v.title || ""),
+      steps: Array.isArray(v.steps) ? v.steps.map(function (x) {
+        return { id: String(x.id || rid()), text: String(x.text || "") };
+      }) : [],
+      active: v.active !== false,
+      startsMonth: String(v.startsMonth || CURRENT_MONTH),
+      resumedMonth: v.resumedMonth || null,
       createdAt: Number(v.createdAt) || 0
     };
   }
@@ -454,7 +562,14 @@
     showNew: false,
     confirmDelete: false,
     loaded: false,
-    loadNote: ""
+    loadNote: "",
+    tab: "tarefas",
+    templates: {},
+    occurrences: [],
+    selectedTemplate: null,
+    draft: null,
+    confirmDeleteModel: false,
+    banner: null
   };
   var sb = null;
   var currentUser = null;
@@ -465,12 +580,30 @@
   function realIds() { return Object.keys(state.tasks); }
   function getTask(id) { return state.tasks[id] || null; }
   function allTasks() { return realIds().map(function (k) { return state.tasks[k]; }); }
+  function visibleTasks() {
+    return allTasks().filter(function (t) { return !isMensal(t) || t.monthlyMonth === CURRENT_MONTH; });
+  }
+  function allTemplates() {
+    return Object.keys(state.templates).map(function (k) { return state.templates[k]; })
+      .sort(function (a, b) { return a.createdAt - b.createdAt; });
+  }
+  function occurrenceOf(templateId, monthKey) {
+    return state.occurrences.find(function (o) {
+      return o.templateId === templateId && o.monthKey === monthKey;
+    }) || null;
+  }
+  function copyOf(templateId, monthKey) {
+    var o = occurrenceOf(templateId, monthKey);
+    return o && o.taskId ? getTask(o.taskId) : null;
+  }
 
   function sortedTasks(list) {
     return list.slice().sort(function (a, b) {
       var da = pct(a) === 100 && a.steps.length ? 1 : 0;
       var db = pct(b) === 100 && b.steps.length ? 1 : 0;
       if (da !== db) return da - db;
+      var ma = isMensal(a) ? 0 : 1, mb = isMensal(b) ? 0 : 1;
+      if (ma !== mb) return ma - mb;
       if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
       if (a.due && !b.due) return -1;
       if (!a.due && b.due) return 1;
@@ -478,7 +611,7 @@
     });
   }
   function filtered() {
-    var list = allTasks();
+    var list = visibleTasks();
     if (state.filter === "open") list = list.filter(function (t) { return !(t.steps.length && pct(t) === 100); });
     if (state.filter === "done") list = list.filter(function (t) { return t.steps.length && pct(t) === 100; });
     return sortedTasks(list);
@@ -519,6 +652,8 @@
           due: t.due || null,
           prio: t.prio,
           steps: t.steps,
+          monthly_template_id: t.monthlyTemplateId || null,
+          monthly_month: t.monthlyMonth || null,
           created_at: new Date(t.createdAt || Date.now()).toISOString(),
           updated_at: new Date().toISOString()
         };
@@ -535,6 +670,7 @@
   }
 
   async function removeTask(id) {
+    var removed = state.tasks[id];
     delete state.tasks[id];
     dirty.delete(id);
     clearTimeout(timers[id]);
@@ -547,29 +683,152 @@
       var res = await sb.from("tasks").delete().eq("id", id);
       setSync(res.error ? "error" : undefined);
     }
+    if (removed && isMensal(removed)) {
+      toast("Cópia de " + monthName(removed.monthlyMonth) + " excluída. O modelo continua e nasce no mês que vem.");
+    }
   }
 
-  async function loadTasks() {
+  async function loadAll() {
     state.loaded = false;
     state.loadNote = "";
     renderAll();
-    var res = await sb.from("tasks").select("*").order("created_at", { ascending: true });
-    if (res.error) {
+    var results = await Promise.all([
+      sb.from("tasks").select("*").order("created_at", { ascending: true }),
+      sb.from("monthly_templates").select("*").order("created_at", { ascending: true }),
+      sb.from("monthly_occurrences").select("*").order("month_key", { ascending: true })
+    ]);
+    if (results[0].error) {
       state.loadNote = "Não foi possível carregar suas tarefas. Verifique a conexão e recarregue a página.";
       renderAll();
       return;
     }
     var next = {};
-    (res.data || []).forEach(function (row) {
+    (results[0].data || []).forEach(function (row) {
       next[row.id] = normalize(row.id, {
         title: row.title, notes: row.notes, due: row.due || "", prio: row.prio,
-        steps: row.steps, createdAt: Date.parse(row.created_at) || 0
+        steps: row.steps, createdAt: Date.parse(row.created_at) || 0,
+        monthlyTemplateId: row.monthly_template_id, monthlyMonth: row.monthly_month
       });
     });
     dirty.forEach(function (id) { if (state.tasks[id]) next[id] = state.tasks[id]; });
     state.tasks = next;
+    var tpls = {};
+    (results[1].data || []).forEach(function (row) {
+      tpls[row.id] = normalizeTemplate(row.id, {
+        title: row.title, steps: row.steps, active: row.active,
+        startsMonth: row.starts_month, resumedMonth: row.resumed_month,
+        createdAt: Date.parse(row.created_at) || 0
+      });
+    });
+    state.templates = tpls;
+    state.occurrences = (results[2].data || []).map(function (row) {
+      return { templateId: row.template_id, monthKey: row.month_key, taskId: row.task_id };
+    });
     state.loaded = true;
+    var born = await generateMonthly();
+    if (born.length) {
+      state.banner = born;
+      state.tab = "tarefas";
+      state.filter = "all";
+      state.selected = born[0].id;
+      state.view = "list";
+    }
     renderAll();
+  }
+
+  /* Nascimento das mensais do mês atual (catch-up: abrir depois do
+     dia 1º também gera). Idempotente entre aparelhos: id determinístico
+     da cópia + registro único por modelo/mês. */
+  async function generateMonthly() {
+    var born = [];
+    var list = allTemplates();
+    for (var i = 0; i < list.length; i++) {
+      var tpl = list[i];
+      if (!shouldGenerate(tpl, !!occurrenceOf(tpl.id, CURRENT_MONTH), CURRENT_MONTH)) continue;
+      var task = await birthCopy(tpl, CURRENT_MONTH);
+      if (task) born.push(task);
+    }
+    return born;
+  }
+
+  async function birthCopy(tpl, monthKey) {
+    var id = "mensal-" + tpl.id + "-" + monthKey;
+    var task = normalize(id, {
+      title: (tpl.title || "Tarefa sem nome") + " - " + monthName(monthKey),
+      notes: "", due: "", prio: "media",
+      steps: tpl.steps.map(function (x) {
+        return { id: rid(), text: x.text, done: false, doneAt: 0 };
+      }),
+      monthlyTemplateId: tpl.id, monthlyMonth: monthKey,
+      createdAt: Date.now()
+    });
+    var ins = await sb.from("tasks").insert({
+      id: task.id, user_id: currentUser.id, title: task.title, notes: "",
+      due: null, prio: "media", steps: task.steps,
+      monthly_template_id: tpl.id, monthly_month: monthKey,
+      created_at: new Date(task.createdAt).toISOString(),
+      updated_at: new Date().toISOString()
+    });
+    if (ins.error && ins.error.code !== "23505") return null;
+    var occ = await sb.from("monthly_occurrences").insert({
+      template_id: tpl.id, user_id: currentUser.id,
+      month_key: monthKey, task_id: task.id
+    });
+    if (occ.error && occ.error.code !== "23505") return null;
+    if (!occurrenceOf(tpl.id, monthKey)) {
+      state.occurrences.push({ templateId: tpl.id, monthKey: monthKey, taskId: task.id });
+    }
+    if (ins.error) return null; /* outro aparelho já tinha gerado */
+    state.tasks[task.id] = task;
+    return task;
+  }
+
+  /* ---------- modelos mensais: persistência ---------- */
+  function scheduleTemplate(id, delay) {
+    var key = "tpl:" + id;
+    clearTimeout(timers[key]);
+    setSync("saving");
+    timers[key] = setTimeout(function () { timers[key] = null; flushTemplate(id); }, delay == null ? 600 : delay);
+  }
+  async function flushTemplate(id) {
+    var tpl = state.templates[id];
+    if (!tpl || !sb || !currentUser) return;
+    var res = await sb.from("monthly_templates").upsert({
+      id: tpl.id, user_id: currentUser.id, title: tpl.title, steps: tpl.steps,
+      active: tpl.active, starts_month: tpl.startsMonth,
+      resumed_month: tpl.resumedMonth || null,
+      created_at: new Date(tpl.createdAt || Date.now()).toISOString(),
+      updated_at: new Date().toISOString()
+    });
+    setSync(res.error ? "error" : undefined);
+  }
+  function touchTemplate(tpl) { scheduleTemplate(tpl.id); }
+
+  async function deleteTemplate(tpl) {
+    var copies = allTasks().filter(function (t) { return t.monthlyTemplateId === tpl.id; });
+    copies.forEach(function (t) { delete state.tasks[t.id]; dirty.delete(t.id); });
+    state.occurrences = state.occurrences.filter(function (o) { return o.templateId !== tpl.id; });
+    delete state.templates[tpl.id];
+    state.selectedTemplate = null;
+    state.confirmDeleteModel = false;
+    state.view = "list";
+    if (state.selected && !getTask(state.selected)) state.selected = null;
+    renderAll();
+    if (sb && currentUser) {
+      await sb.from("tasks").delete().eq("monthly_template_id", tpl.id);
+      var res = await sb.from("monthly_templates").delete().eq("id", tpl.id);
+      setSync(res.error ? "error" : undefined);
+    }
+    toast("Mensal excluída.");
+  }
+
+  var toastTimer = null;
+  function toast(txt) {
+    var el = $("#toast");
+    el.textContent = txt;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 4200);
   }
 
   function setAuthMsg(txt, kind) {
@@ -588,10 +847,14 @@
       $("#user-mail").textContent = user.email || "";
       $("#btn-logout").hidden = false;
       hideAuth();
-      if (!same) loadTasks();
+      if (!same) loadAll();
     } else {
       currentUser = null;
       state.tasks = {};
+      state.templates = {};
+      state.occurrences = [];
+      state.draft = null;
+      state.banner = null;
       state.selected = null;
       state.loaded = false;
       $("#user-mail").textContent = "";
@@ -700,18 +963,29 @@
     var selStart = null, selEnd = null;
     if (focusId && typeof a.selectionStart === "number") { try { selStart = a.selectionStart; selEnd = a.selectionEnd; } catch (e) {} }
 
-    if (!getTask(state.selected)) {
-      var first = sortedTasks(allTasks())[0];
+    if (!getTask(state.selected) || visibleTasks().indexOf(getTask(state.selected)) === -1) {
+      var first = sortedTasks(visibleTasks())[0];
       state.selected = first ? first.id : null;
+    }
+    if (!state.templates[state.selectedTemplate]) {
+      var firstTpl = allTemplates()[0];
+      state.selectedTemplate = firstTpl ? firstTpl.id : null;
     }
     if (!state.loaded) state.view = "list";
 
     $("#grid").setAttribute("data-view", state.view);
+    renderTabs();
+    renderBanner();
     renderOverview();
-    renderFilters();
-    renderNew();
-    renderList();
-    renderDetail();
+    if (state.tab === "mensais") {
+      renderModelSide();
+      renderModelDetail();
+    } else {
+      renderFilters();
+      renderNew();
+      renderList();
+      renderDetail();
+    }
     setSync();
 
     if (focusId) {
@@ -723,6 +997,43 @@
     }
   }
 
+  function renderTabs() {
+    var box = $("#tabs");
+    var defs = [
+      ["tarefas", "✓ Tarefas", visibleTasks().length],
+      ["mensais", "↻ Mensais", allTemplates().length]
+    ];
+    box.replaceChildren.apply(box, defs.map(function (d) {
+      return h("button", {
+        class: "tab", type: "button", role: "tab", "data-tab": d[0],
+        "aria-selected": String(state.tab === d[0]),
+        onclick: function () {
+          if (state.tab === d[0]) return;
+          state.tab = d[0];
+          state.view = "list";
+          state.confirmDelete = false;
+          state.confirmDeleteModel = false;
+          state.showNew = false;
+          renderAll();
+        }
+      }, d[1], h("span", { class: "n", text: String(d[2]) }));
+    }));
+    $("#btn-new").textContent = state.tab === "mensais" ? "+ Nova mensal" : "+ Nova tarefa";
+  }
+
+  function renderBanner() {
+    var slot = $("#banner-slot");
+    if (!state.banner || !state.banner.length) { slot.replaceChildren(); return; }
+    var names = state.banner.map(function (t) { return "“" + t.title + "”"; });
+    var txt = "1º de " + monthName(CURRENT_MONTH) + " chegou. " +
+      state.banner.length + (state.banner.length === 1 ? " tarefa mensal nasceu" : " tarefas mensais nasceram") +
+      " na sua lista, " + (state.banner.length === 1 ? "limpa" : "limpas") + ": " + names.join(" e ");
+    slot.replaceChildren(h("div", { class: "banner", role: "status" },
+      h("span", { text: txt }),
+      h("button", { class: "btn", type: "button", onclick: function () { state.banner = null; renderAll(); } }, "Entendi")
+    ));
+  }
+
   function renderOverview() {
     $("#today").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     var line = $("#ov-line");
@@ -732,7 +1043,7 @@
       $("#ov-pct").textContent = "0%";
       return;
     }
-    var list = allTasks();
+    var list = visibleTasks();
     var steps = 0, done = 0, finished = 0;
     list.forEach(function (t) {
       steps += t.steps.length;
@@ -742,7 +1053,12 @@
     var open = list.length - finished;
     var p = steps ? Math.round(done / steps * 100) : 0;
     var txt;
-    if (!list.length) txt = "Nenhuma tarefa ainda";
+    if (state.tab === "mensais") {
+      var ativas = allTemplates().filter(function (x) { return x.active; }).length;
+      txt = ativas + (ativas === 1 ? " mensal ativa" : " mensais ativas") +
+        " · próximas nascem em 1º de " + monthName(NEXT_MONTH);
+    }
+    else if (!list.length) txt = "Nenhuma tarefa ainda";
     else if (!open) txt = "Tudo concluído por aqui";
     else txt = open + (open === 1 ? " tarefa em aberto" : " tarefas em aberto") + (finished ? ", " + finished + (finished === 1 ? " concluída" : " concluídas") : "");
     line.textContent = txt;
@@ -752,7 +1068,7 @@
   }
 
   function renderFilters() {
-    var list = allTasks();
+    var list = visibleTasks();
     var fin = list.filter(function (t) { return t.steps.length && pct(t) === 100; }).length;
     var defs = [["all", "Todas", list.length], ["open", "Em aberto", list.length - fin], ["done", "Concluídas", fin]];
     var box = $("#filters");
@@ -808,17 +1124,18 @@
     box.replaceChildren.apply(box, items.map(function (t) {
       var p = pct(t), st = statusOf(t);
       return h("button", {
-        class: "item", type: "button", "data-k": st.k, "data-id": t.id,
+        class: "item" + (isMensal(t) ? " is-mensal" : ""), type: "button", "data-k": st.k, "data-id": t.id,
         "aria-current": String(t.id === state.selected),
         onclick: function () { select(t.id); }
       },
         h("div", { class: "item-top" },
-          h("div", { class: "item-title" + (t.title ? "" : " untitled"), text: t.title || "Tarefa sem nome" }),
+          h("div", { class: "item-title" + (t.title ? "" : " untitled") }, titleNode(t)),
           h("div", { class: "num", text: p + "%" })
         ),
         h("div", { class: "bar" }, h("i", { style: "width:" + p + "%" })),
         h("div", { class: "item-meta" },
           h("span", { text: t.steps.length ? doneCount(t) + " de " + t.steps.length + " passos" : "Sem passos" }),
+          isMensal(t) ? h("span", { class: "tag mensal", text: "↻ Mensal" }) : null,
           dueTag(t),
           t.prio === "alta" && !(t.steps.length && p === 100) ? h("span", { class: "tag bad", text: "Prioridade alta" }) : null
         )
@@ -827,11 +1144,11 @@
   }
 
   var SVGNS = "http://www.w3.org/2000/svg";
-  function ringEl(p) {
+  function ringEl(p, mensal) {
     var C = 2 * Math.PI * 42;
     var svg = document.createElementNS(SVGNS, "svg");
     svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("class", "ring" + (p === 100 ? " is-done" : ""));
+    svg.setAttribute("class", "ring" + (mensal ? " is-mensal" : "") + (p === 100 ? " is-done" : ""));
     svg.setAttribute("id", "ring");
     svg.setAttribute("aria-hidden", "true");
     var bg = document.createElementNS(SVGNS, "circle");
@@ -851,7 +1168,7 @@
     var arc = document.getElementById("ring-arc");
     if (arc) { arc.setAttribute("stroke-dasharray", (C * p / 100) + " " + C); arc.setAttribute("data-p", String(p)); }
     var ring = document.getElementById("ring");
-    if (ring) ring.setAttribute("class", "ring" + (p === 100 && t.steps.length ? " is-done" : ""));
+    if (ring) ring.setAttribute("class", "ring" + (isMensal(t) ? " is-mensal" : "") + (p === 100 && t.steps.length ? " is-done" : ""));
     var rp = document.getElementById("ring-pct"); if (rp) rp.textContent = p + "%";
     var rs = document.getElementById("ring-sub"); if (rs) rs.textContent = doneCount(t) + " de " + t.steps.length;
     var pill = document.getElementById("st-pill"); if (pill) { pill.textContent = st.l; pill.setAttribute("data-k", st.k); }
@@ -869,8 +1186,18 @@
     if (!t) { box.replaceChildren(h("div", { class: "placeholder", text: "Selecione ou crie uma tarefa." })); return; }
     var p = pct(t), st = statusOf(t);
 
-    var titleIn = h("input", { class: "title-in", id: "f-title", type: "text", value: t.title, placeholder: "Nome da tarefa", maxlength: "140", "aria-label": "Nome da tarefa" });
-    titleIn.addEventListener("input", function () { t.title = titleIn.value; touch(t); renderList(); });
+    var mensal = isMensal(t);
+    var titleIn = h("input", { class: "title-in", id: "f-title", type: "text", value: mensal ? baseTitle(t) : t.title, placeholder: "Nome da tarefa", maxlength: "140", "aria-label": "Nome da tarefa" });
+    titleIn.addEventListener("input", function () {
+      t.title = mensal ? titleIn.value + " - " + monthName(t.monthlyMonth) : titleIn.value;
+      touch(t); renderList();
+    });
+    var titleBlock = mensal
+      ? h("div", null,
+          h("div", { class: "title-row" }, titleIn,
+            h("span", { class: "title-sufixo", text: " - " + monthName(t.monthlyMonth) })),
+          h("p", { class: "hint", text: "O mês entra sozinho no final do nome. Você edita só a primeira parte." }))
+      : titleIn;
 
     var dueIn = h("input", { class: "field", id: "f-due", type: "date", value: t.due });
     dueIn.addEventListener("change", function () { t.due = dueIn.value; touch(t); renderList(); });
@@ -919,10 +1246,11 @@
         h("button", { class: "btn btn-danger-solid", type: "button", onclick: function () { removeTask(t.id); } }, "Confirmar exclusão"),
         h("button", { class: "btn btn-quiet", type: "button", onclick: function () { state.confirmDelete = false; renderAll(); } }, "Cancelar"));
     } else {
-      footLeft = h("button", { class: "btn btn-quiet btn-danger", type: "button", onclick: function () { state.confirmDelete = true; renderAll(); } }, "Excluir tarefa");
+      footLeft = h("button", { class: "btn btn-quiet btn-danger", type: "button", onclick: function () { state.confirmDelete = true; renderAll(); } },
+        mensal ? "Excluir só a de " + monthName(t.monthlyMonth) : "Excluir tarefa");
     }
 
-    var allBtn = h("button", { class: "btn", id: "btn-all", type: "button", hidden: !t.steps.length || p === 100 }, "Marcar todos");
+    var allBtn = h("button", { class: "btn", id: "btn-all", type: "button", hidden: !t.steps.length || p === 100 }, mensal ? "Marcar todas" : "Marcar todos");
     allBtn.addEventListener("click", function () {
       t.steps.forEach(function (s) { if (!s.done) { s.done = true; s.doneAt = Date.now(); } });
       touch(t); renderAll();
@@ -931,37 +1259,343 @@
     box.replaceChildren(
       h("div", { class: "detail-bar" },
         h("button", { class: "btn btn-quiet back", type: "button", onclick: function () { state.view = "list"; renderAll(); } }, "← Tarefas"),
-        h("span", { class: "pill", id: "st-pill", "data-k": st.k, text: st.l })
+        h("div", { class: "foot-group" },
+          mensal ? h("span", { class: "pill mensal", text: "Mensal · " + monthName(t.monthlyMonth) }) : null,
+          h("span", { class: "pill", id: "st-pill", "data-k": st.k, text: st.l }))
       ),
       h("div", { class: "head" },
         h("div", { class: "head-main" },
-          titleIn,
+          titleBlock,
           h("div", { class: "meta" },
-            h("label", null, h("span", { class: "lbl", text: "Prazo" }), dueIn),
+            mensal ? null : h("label", null, h("span", { class: "lbl", text: "Prazo" }), dueIn),
             h("label", null, h("span", { class: "lbl", text: "Prioridade" }), prioIn)
           )
         ),
         h("div", { class: "ring-wrap", role: "img", "aria-label": "Conclusão da tarefa" },
-          ringEl(p),
+          ringEl(p, isMensal(t)),
           h("div", { class: "ring-text" },
             h("div", { class: "ring-pct", id: "ring-pct", text: p + "%" }),
             h("div", { class: "ring-sub", id: "ring-sub", text: doneCount(t) + " de " + t.steps.length })
           )
         )
       ),
-      h("div", null, h("span", { class: "lbl", text: "Descrição" }), h("div", { style: "height:6px" }), notes),
+      mensal ? null : h("div", null, h("span", { class: "lbl", text: "Descrição" }), h("div", { style: "height:6px" }), notes),
       h("div", null,
         h("div", { class: "section-head" },
-          h("h2", null, "Passos", h("span", { class: "count", id: "steps-count", text: t.steps.length ? doneCount(t) + " de " + t.steps.length + " concluídos" : "" })),
+          h("h2", null, mensal ? "Etapas" : "Passos", h("span", { class: "count", id: "steps-count", text: t.steps.length ? doneCount(t) + " de " + t.steps.length + " concluídas" : "" })),
           allBtn
         ),
+        mensal ? h("p", { class: "hint", text: "Marcar aqui vale só para " + monthName(t.monthlyMonth) + ". No dia 1º do mês que vem ela nasce de novo, limpa." }) : null,
         t.steps.length ? stepsList : h("div", { class: "no-steps", text: "Quebre a tarefa em passos pequenos. A porcentagem sobe a cada passo marcado." }),
         h("div", { class: "add-step" }, newStep, h("button", { class: "btn", type: "button", onclick: doAdd }, "Adicionar"))
       ),
-      h("div", { class: "foot" }, footLeft)
+      h("div", { class: "foot" }, footLeft,
+        mensal ? h("button", { class: "btn", type: "button", onclick: function () {
+          state.tab = "mensais";
+          state.selectedTemplate = t.monthlyTemplateId;
+          state.view = "detail";
+          renderAll();
+          window.scrollTo(0, 0);
+        } }, "Ver o modelo mensal") : null)
     );
     stepsList.querySelectorAll("textarea").forEach(autosize);
     requestAnimationFrame(function () { stepsList.querySelectorAll("textarea").forEach(autosize); });
+  }
+
+
+  /* ---------- aba Mensais ---------- */
+  function startDraft() {
+    state.draft = { title: "", steps: [], startNow: true };
+    state.view = "detail";
+    renderAll();
+    var ti = $("#f-draft-title");
+    if (ti) ti.focus();
+    window.scrollTo(0, 0);
+  }
+
+  function renderModelSide() {
+    var filters = $("#filters");
+    filters.replaceChildren(
+      h("p", { class: "side-note", text: "O modelo que você cadastra aqui nasce sozinho na lista de tarefas todo dia 1º, com o nome do mês no final." }),
+      h("button", { class: "btn btn-mensal", type: "button", onclick: startDraft }, "+ Nova mensal")
+    );
+    $("#new-slot").replaceChildren();
+    var box = $("#list");
+    if (!state.loaded) {
+      box.replaceChildren(h("div", { class: "empty", text: state.loadNote || "Carregando…" }));
+      return;
+    }
+    var list = allTemplates();
+    if (!list.length) {
+      box.replaceChildren(h("div", { class: "empty", text: "Nenhuma mensal cadastrada. Crie a primeira para ela se repetir todo mês." }));
+      return;
+    }
+    box.replaceChildren.apply(box, list.map(function (tpl) {
+      var copy = copyOf(tpl.id, CURRENT_MONTH);
+      var occ = occurrenceOf(tpl.id, CURRENT_MONTH);
+      var p = copy ? pct(copy) : null;
+      return h("button", {
+        class: "item is-mensal", type: "button",
+        "aria-current": String(tpl.id === state.selectedTemplate && !state.draft),
+        onclick: function () {
+          state.draft = null;
+          state.selectedTemplate = tpl.id;
+          state.view = "detail";
+          state.confirmDeleteModel = false;
+          renderAll();
+          window.scrollTo(0, 0);
+        }
+      },
+        h("div", { class: "item-top" },
+          h("div", { class: "item-title" + (tpl.title ? "" : " untitled") },
+            (tpl.title || "Mensal sem nome"),
+            h("span", { class: "mensal-sufixo", text: " - " + monthName(NEXT_MONTH) })),
+          h("div", { class: "num", text: p == null ? "—" : p + "%" })
+        ),
+        h("div", { class: "bar" + (p === 100 ? " is-done" : "") }, h("i", { style: "width:" + (p || 0) + "%" })),
+        h("div", { class: "item-meta" },
+          h("span", { text: tpl.steps.length + (tpl.steps.length === 1 ? " etapa" : " etapas") }),
+          tpl.active
+            ? h("span", { class: "tag mensal", text: "↻ Nasce em 1º de " + monthName(NEXT_MONTH) })
+            : h("span", { class: "tag pausada", text: "Pausada" }),
+          copy ? h("span", { text: monthName(CURRENT_MONTH) + ": " + doneCount(copy) + " de " + copy.steps.length })
+               : occ ? h("span", { text: monthName(CURRENT_MONTH) + ": excluída" }) : null
+        )
+      );
+    }));
+  }
+
+  function modelStepsEditor(owner, idPrefix, onChange) {
+    var list = h("ul", { class: "steps" });
+    owner.steps.forEach(function (st, idx) {
+      var ta = h("textarea", { class: "step-text", id: idPrefix + st.id, rows: "1", "aria-label": "Texto da etapa" });
+      ta.value = st.text;
+      ta.addEventListener("input", function () { st.text = ta.value; autosize(ta); onChange(); });
+      ta.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); var ni = $("#" + idPrefix + "new"); if (ni) ni.focus(); }
+      });
+      var del = h("button", { class: "icon-btn del", type: "button", "aria-label": "Remover etapa", title: "Remover etapa" });
+      del.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+      del.addEventListener("click", function () {
+        owner.steps = owner.steps.filter(function (x) { return x.id !== st.id; });
+        onChange();
+        renderAll();
+      });
+      list.append(h("li", { class: "step" },
+        h("span", { class: "step-num", text: String(idx + 1) }), ta, del));
+    });
+    var input = h("input", { class: "field", id: idPrefix + "new", type: "text",
+      placeholder: owner.steps.length ? "Adicionar outra etapa" : "Primeira etapa",
+      maxlength: "200", "aria-label": "Nova etapa" });
+    var add = function () {
+      var v = input.value.trim();
+      if (!v) return;
+      owner.steps.push({ id: rid(), text: v });
+      onChange();
+      renderAll();
+      var ni = $("#" + idPrefix + "new");
+      if (ni) ni.focus();
+    };
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); add(); } });
+    return h("div", null,
+      owner.steps.length ? list : h("div", { class: "no-steps", text: "Sem etapas por enquanto. Dá para criar assim e adicionar depois." }),
+      h("div", { class: "add-step" }, input,
+        h("button", { class: "btn", type: "button", onclick: add }, "Adicionar")));
+  }
+
+  function nextBox(tpl, draftStartNow) {
+    var name = (tpl.title || "Nome da mensal");
+    if (tpl.active === false) {
+      return h("div", { class: "next-box is-pausada" },
+        h("div", { class: "next-title" }, name,
+          h("span", { class: "mensal-sufixo", text: " - " + monthName(NEXT_MONTH) })),
+        h("div", { class: "next-sub", text: "Pausada: não nasce em 1º de " + monthName(NEXT_MONTH) + ". Reative quando quiser." }));
+    }
+    var sub;
+    if (draftStartNow === true) sub = "E depois de novo, limpa, em 1º de " + monthName(NEXT_MONTH) + ".";
+    else if (draftStartNow === false) sub = "Nasce limpa, com todas as etapas desmarcadas.";
+    else sub = "Nasce sozinha em 1º de " + monthName(NEXT_MONTH) + ", com as " + tpl.steps.length +
+      (tpl.steps.length === 1 ? " etapa desmarcada" : " etapas desmarcadas") +
+      " — mesmo se você só abrir o Trilha depois do dia 1º.";
+    return h("div", { class: "next-box" },
+      h("div", { class: "next-title" }, name,
+        h("span", { class: "mensal-sufixo", text: " - " + monthName(NEXT_MONTH) })),
+      h("div", { class: "next-sub", text: sub }));
+  }
+
+  function renderModelDetail() {
+    var box = $("#detail");
+    if (!state.loaded) {
+      box.replaceChildren(h("div", { class: "placeholder", text: state.loadNote || "Carregando…" }));
+      return;
+    }
+    if (state.draft) { renderDraft(box); return; }
+    var tpl = state.templates[state.selectedTemplate];
+    if (!tpl) {
+      box.replaceChildren(h("div", { class: "placeholder", text: "Cadastre uma mensal para ela se repetir todo mês." }));
+      return;
+    }
+
+    var titleIn = h("input", { class: "title-in", id: "f-model-title", type: "text", value: tpl.title,
+      placeholder: "Nome da mensal", maxlength: "140", "aria-label": "Nome da mensal" });
+    titleIn.addEventListener("input", function () { tpl.title = titleIn.value; touchTemplate(tpl); renderModelSide(); });
+
+    var sw = h("input", { class: "switch", type: "checkbox", id: "f-model-active", checked: tpl.active,
+      "aria-label": "Nascer todo dia 1º" });
+    sw.addEventListener("change", function () {
+      tpl.active = sw.checked;
+      if (tpl.active) tpl.resumedMonth = CURRENT_MONTH;
+      touchTemplate(tpl);
+      renderAll();
+      toast(tpl.active
+        ? "Mensal reativada. A próxima nasce em 1º de " + monthName(NEXT_MONTH) + "."
+        : "Mensal pausada. Ela não nasce no mês que vem; a de " + monthName(CURRENT_MONTH) + " continua na lista.");
+    });
+
+    var footLeft;
+    if (state.confirmDeleteModel) {
+      footLeft = h("div", { class: "foot-group" },
+        h("span", { class: "hint", text: "Excluir o modelo? As cópias dos meses passados somem junto." }),
+        h("button", { class: "btn btn-danger-solid", type: "button", onclick: function () { deleteTemplate(tpl); } }, "Excluir"),
+        h("button", { class: "btn btn-quiet", type: "button", onclick: function () { state.confirmDeleteModel = false; renderAll(); } }, "Cancelar"));
+    } else {
+      footLeft = h("button", { class: "btn btn-quiet btn-danger", type: "button",
+        onclick: function () { state.confirmDeleteModel = true; renderAll(); } }, "Excluir mensal");
+    }
+
+    box.replaceChildren(
+      h("div", { class: "detail-bar" },
+        h("button", { class: "btn btn-quiet back", type: "button", onclick: function () { state.view = "list"; renderAll(); } }, "← Mensais"),
+        h("span", { class: "pill " + (tpl.active ? "mensal" : "pausada"),
+          text: "Modelo mensal · " + (tpl.active ? "ativa" : "pausada") })
+      ),
+      h("div", null,
+        h("div", { class: "title-row" }, titleIn,
+          h("span", { class: "title-sufixo", text: " - " + monthName(NEXT_MONTH) })),
+        h("p", { class: "hint", text: "O sufixo mostra como ela vai nascer no próximo mês. Editar aqui vale para os próximos meses — a de " + monthName(CURRENT_MONTH) + " não muda." })
+      ),
+      nextBox(tpl),
+      h("div", null,
+        h("div", { class: "section-head" }, h("h2", null, "Etapas de todo mês")),
+        h("p", { class: "hint", text: "São as etapas que nascem desmarcadas no dia 1º." }),
+        modelStepsEditor(tpl, "m-", function () { touchTemplate(tpl); renderModelSide(); })
+      ),
+      h("div", { class: "switch-row" },
+        h("div", null,
+          h("div", { class: "sw-main", text: "Nascer todo dia 1º" }),
+          h("div", { class: "sw-sub", text: tpl.active
+            ? "Desligue para pausar sem excluir — útil em férias, por exemplo."
+            : "Ligue para ela voltar a nascer no próximo mês." })),
+        sw
+      ),
+      h("div", null,
+        h("div", { class: "section-head" }, h("h2", null, "Meses anteriores")),
+        historyEl(tpl)
+      ),
+      h("div", { class: "foot" }, footLeft)
+    );
+    box.querySelectorAll(".step-text").forEach(autosize);
+    requestAnimationFrame(function () { box.querySelectorAll(".step-text").forEach(autosize); });
+  }
+
+  function historyEl(tpl) {
+    var rows = state.occurrences
+      .filter(function (o) { return o.templateId === tpl.id; })
+      .sort(function (a, b) { return a.monthKey < b.monthKey ? 1 : -1; });
+    if (!rows.length) return h("div", { class: "no-steps", text: "Ainda não nasceu nenhuma vez." });
+    return h("div", { class: "hist" }, rows.map(function (o) {
+      var copy = o.taskId ? getTask(o.taskId) : null;
+      var p = copy ? pct(copy) : null;
+      var stateTag;
+      if (!copy) stateTag = h("span", { class: "tag", text: "Excluída" });
+      else if (p === 100 && copy.steps.length) stateTag = h("span", { class: "tag ok", text: "Concluída" });
+      else if (o.monthKey === CURRENT_MONTH) stateTag = h("span", { class: "tag mensal", text: doneCount(copy) + " de " + copy.steps.length });
+      else stateTag = h("span", { class: "tag warn", text: "Ficou em aberto" });
+      return h("div", { class: "hist-row" },
+        h("div", { class: "hist-title" },
+          (tpl.title || "Mensal sem nome"),
+          h("span", { class: "mensal-sufixo", text: " - " + monthName(o.monthKey) }),
+          o.monthKey === CURRENT_MONTH ? h("span", { class: "tag mensal", style: "margin-left:8px", text: "mês atual" }) : null),
+        copy ? h("div", { class: "bar hist-bar" + (p === 100 ? " is-done" : "") }, h("i", { style: "width:" + p + "%;background:var(--mensal)" })) : null,
+        h("div", { class: "num", text: p == null ? "—" : p + "%" }),
+        stateTag
+      );
+    }));
+  }
+
+  function renderDraft(box) {
+    var d = state.draft;
+    var titleIn = h("input", { class: "title-in", id: "f-draft-title", type: "text", value: d.title,
+      placeholder: "Nome da mensal", maxlength: "140", "aria-label": "Nome da mensal" });
+    titleIn.addEventListener("input", function () { d.title = titleIn.value; renderDraftPreview(); });
+
+    var sw = h("input", { class: "switch", type: "checkbox", id: "f-draft-start", checked: d.startNow,
+      "aria-label": "Começar já em " + monthName(CURRENT_MONTH) });
+    sw.addEventListener("change", function () { d.startNow = sw.checked; renderAll(); });
+
+    box.replaceChildren(
+      h("div", { class: "detail-bar" },
+        h("button", { class: "btn btn-quiet back", type: "button", onclick: function () { state.draft = null; state.view = "list"; renderAll(); } }, "← Mensais"),
+        h("span", { class: "pill mensal", text: "Nova mensal" })
+      ),
+      h("div", null,
+        h("div", { class: "title-row" }, titleIn,
+          h("span", { class: "title-sufixo", text: " - " + monthName(CURRENT_MONTH) })),
+        h("p", { class: "hint", text: "Você escreve o nome uma vez. Todo mês o Trilha coloca o mês no final sozinho." })
+      ),
+      h("div", { id: "draft-preview" }, nextBox(d, d.startNow)),
+      h("div", null,
+        h("div", { class: "section-head" }, h("h2", null, "Etapas de todo mês")),
+        h("p", { class: "hint", text: "São as etapas que nascem desmarcadas no dia 1º." }),
+        modelStepsEditor(d, "d-", function () {})
+      ),
+      h("div", { class: "switch-row" },
+        h("div", null,
+          h("div", { class: "sw-main", text: "Começar já em " + monthName(CURRENT_MONTH) }),
+          h("div", { class: "sw-sub", text: d.startNow
+            ? "Ela já aparece na lista como “" + (d.title || "Nome") + " - " + monthName(CURRENT_MONTH) + "”."
+            : "Ela só aparece no dia 1º de " + monthName(NEXT_MONTH) + "." })),
+        sw
+      ),
+      h("div", { class: "foot" },
+        h("button", { class: "btn btn-quiet", type: "button", onclick: function () { state.draft = null; state.view = "list"; renderAll(); } }, "Cancelar"),
+        h("button", { class: "btn btn-mensal", style: "width:auto", type: "button", onclick: createTemplate }, "Criar mensal"))
+    );
+    box.querySelectorAll(".step-text").forEach(autosize);
+  }
+  function renderDraftPreview() {
+    var slot = $("#draft-preview");
+    if (slot && state.draft) slot.replaceChildren(nextBox(state.draft, state.draft.startNow));
+  }
+
+  async function createTemplate() {
+    var d = state.draft;
+    if (!d) return;
+    if (!d.title.trim()) {
+      toast("Dê um nome para a mensal primeiro.");
+      var ti = $("#f-draft-title");
+      if (ti) ti.focus();
+      return;
+    }
+    var tpl = normalizeTemplate("m" + Date.now().toString(36) + rid(), {
+      title: d.title.trim(),
+      steps: d.steps.filter(function (x) { return x.text.trim(); }),
+      active: true,
+      startsMonth: d.startNow ? CURRENT_MONTH : NEXT_MONTH,
+      resumedMonth: null,
+      createdAt: Date.now()
+    });
+    state.templates[tpl.id] = tpl;
+    state.selectedTemplate = tpl.id;
+    state.draft = null;
+    await flushTemplate(tpl.id);
+    if (d.startNow) {
+      await birthCopy(tpl, CURRENT_MONTH);
+      toast("“" + tpl.title + " - " + monthName(CURRENT_MONTH) + "” já está na sua lista de tarefas.");
+    } else {
+      toast("Mensal criada. A primeira nasce em 1º de " + monthName(NEXT_MONTH) + ".");
+    }
+    renderAll();
   }
 
   /* ---------- relatório ---------- */
@@ -1056,6 +1690,7 @@
 
   /* ---------- início ---------- */
   $("#btn-new").addEventListener("click", function () {
+    if (state.tab === "mensais") { startDraft(); return; }
     state.showNew = true;
     state.view = "list";
     renderAll();
