@@ -70,3 +70,19 @@ cópia do mês nasce na abertura, sem duplicar.
 - As tabelas `monthly_templates` e `monthly_occurrences` e as
   colunas mensais de `tasks` são criadas pelo mesmo `setup.sql`
   (pode rodar de novo em projeto existente, sem apagar tarefas).
+
+## Relatório anual
+
+No botão **Relatório**, o relatório anual pode ser emitido em
+qualquer dia do ano: tarefas cumpridas, pontualidade (cumpridas em
+tempo hábil), cumpridas com atraso, não cumpridas e em aberto, com
+gráfico mês a mês, lista filtrável, desempenho das mensais e
+download em Excel e PDF. O campo **Título do relatório** (padrão
+"Setor de IPTU") entra no título, nos arquivos e no nome do
+arquivo, sempre seguido de "Relatório anual de AAAA". No PDF, a
+marca Trilha fica pequena e discreta no topo direito de todas as
+páginas e as páginas são numeradas no rodapé.
+
+A data de conclusão de cada tarefa fica na coluna `completed_at`
+(criada pelo `setup.sql`, com recuperação do histórico a partir dos
+passos marcados).

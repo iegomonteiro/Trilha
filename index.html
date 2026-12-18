@@ -281,6 +281,43 @@
   .rep-dates { display: flex; gap: 12px; }
   .rep-dates label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .rep-sum { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+  dialog#rep { width: min(980px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+  .rep-box { max-height: calc(100dvh - 26px); overflow-y: auto; }
+  .rep-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .rep-logo { flex: none; margin-left: auto; text-align: right; font: 600 14px/1 var(--font-display); letter-spacing: .02em; color: var(--muted); opacity: .38; padding-top: 4px; }
+  .rep-controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  .rep-controls label { display: flex; flex-direction: column; gap: 4px; }
+  .rep-controls .grow { flex: 1 1 220px; }
+  .rep-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .rep-card { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+  .rep-card b { display: block; font: 700 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .rep-card span { color: var(--muted); font-size: 12.5px; }
+  .rep-card.ok b { color: var(--ok); } .rep-card.warn b { color: var(--warn); } .rep-card.bad b { color: var(--bad); }
+  .rep-yearbar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .rep-yearbar i { display: block; height: 100%; background: var(--accent); }
+  .rep-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; min-height: 150px; padding-top: 8px; }
+  .rep-month { border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+  .rep-month .col { width: min(34px, 100%); height: 112px; display: flex; flex-direction: column-reverse; border-radius: 7px 7px 3px 3px; overflow: hidden; background: var(--surface-2); }
+  .rep-month .seg { width: 100%; }
+  .seg.prazo { background: var(--ok); } .seg.atraso { background: var(--warn); } .seg.nao { background: var(--bad); } .seg.aberto, .seg.semprazo { background: var(--muted); opacity: .55; }
+  .rep-month[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+  .rep-month[aria-pressed="true"] .col { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rep-legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+  .rep-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .rep-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .rep-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .rep-row:last-child { border-bottom: 0; }
+  .rep-row-main { flex: 1 1 240px; min-width: 0; }
+  .rep-row-title { font-weight: 500; overflow-wrap: anywhere; }
+  .rep-row-sub { color: var(--muted); font-size: 12.5px; }
+  .rep-tag { flex: none; }
+  .rep-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  .rep-table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  .rep-table th, .rep-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  .rep-table th:first-child, .rep-table td:first-child { text-align: left; }
+  .rep-rules { color: var(--muted); font-size: 13px; margin: 0; }
+  .rep-sec { margin: 4px 0 0; font: 600 17px/1.3 var(--font-display); }
+  @media (max-width: 560px) { .rep-chart { gap: 3px; } .rep-month { font-size: 10px; } }
 
 
   /* abas Tarefas / Mensais */
@@ -382,14 +419,21 @@
     </aside>
     <section class="detail panel" id="detail" aria-live="off"></section>
   </main>
-  <dialog id="rep" aria-label="Relatório">
+  <dialog id="rep" aria-label="Relatório anual">
     <div class="rep-box">
-      <h2>Relatório de tarefas</h2>
-      <p class="rep-sub">Mostra o que foi concluído em cada dia. Deixe as datas em branco para ver tudo.</p>
-      <div class="rep-dates">
-        <label><span class="lbl">De</span><input class="field" type="date" id="rep-from"></label>
-        <label><span class="lbl">Até</span><input class="field" type="date" id="rep-to"></label>
+      <div class="rep-head">
+        <div>
+          <h2 id="rep-title">Setor de IPTU — Relatório anual</h2>
+          <p class="rep-sub" id="rep-emitted"></p>
+        </div>
+        <div class="rep-logo" aria-hidden="true">✓ Trilha</div>
       </div>
+      <div class="rep-controls">
+        <label class="grow"><span class="lbl">Título do relatório</span><input class="field" type="text" id="rep-name" maxlength="80" placeholder="Setor de IPTU"></label>
+        <label><span class="lbl">Ano</span><select class="field" id="rep-year"></select></label>
+        <label class="grow"><span class="lbl">Buscar tarefa</span><input class="field" type="search" id="rep-search" placeholder="Nome da tarefa"></label>
+      </div>
+      <div id="rep-body"></div>
       <div class="rep-sum" id="rep-sum" aria-live="polite"></div>
       <div class="foot-group">
         <button class="btn btn-primary" id="rep-xlsx" type="button">Baixar Excel</button>
@@ -535,6 +579,8 @@
       }) : [],
       monthlyTemplateId: v.monthlyTemplateId || null,
       monthlyMonth: v.monthlyMonth || null,
+      completedAt: Number(v.completedAt) || 0,
+      updatedAt: Number(v.updatedAt) || 0,
       createdAt: Number(v.createdAt) || 0
     };
   }
@@ -654,6 +700,7 @@
           steps: t.steps,
           monthly_template_id: t.monthlyTemplateId || null,
           monthly_month: t.monthlyMonth || null,
+          completed_at: t.completedAt ? new Date(t.completedAt).toISOString() : null,
           created_at: new Date(t.createdAt || Date.now()).toISOString(),
           updated_at: new Date().toISOString()
         };
@@ -707,7 +754,8 @@
       next[row.id] = normalize(row.id, {
         title: row.title, notes: row.notes, due: row.due || "", prio: row.prio,
         steps: row.steps, createdAt: Date.parse(row.created_at) || 0,
-        monthlyTemplateId: row.monthly_template_id, monthlyMonth: row.monthly_month
+        monthlyTemplateId: row.monthly_template_id, monthlyMonth: row.monthly_month,
+        completedAt: Date.parse(row.completed_at) || 0, updatedAt: Date.parse(row.updated_at) || 0
       });
     });
     dirty.forEach(function (id) { if (state.tasks[id]) next[id] = state.tasks[id]; });
@@ -926,7 +974,7 @@
   }
 
   function createTask(title) {
-    var t = { id: "t" + Date.now().toString(36) + rid(), title: title, notes: "", due: "", prio: "media", steps: [], createdAt: Date.now() };
+    var t = { id: "t" + Date.now().toString(36) + rid(), title: title, notes: "", due: "", prio: "media", steps: [], completedAt: 0, createdAt: Date.now() };
     state.tasks[t.id] = t;
     state.loaded = true;
     state.selected = t.id;
@@ -941,6 +989,15 @@
   }
 
   function touch(t) {
+    /* Data de conclusão da tarefa: nasce quando o último passo é
+       marcado e some se a tarefa reabrir. */
+    if (t.steps.length && pct(t) === 100) {
+      if (!t.completedAt) {
+        t.completedAt = t.steps.reduce(function (m, s) { return Math.max(m, s.doneAt || 0); }, 0);
+      }
+    } else {
+      t.completedAt = 0;
+    }
     schedule(t.id);
   }
 
@@ -1598,9 +1655,24 @@
     renderAll();
   }
 
-  /* ---------- relatório ---------- */
-  var T_HEAD = ["Data de conclusão", "Tarefa", "Prioridade", "Prazo", "Passos"];
-  var S_HEAD = ["Data", "Tarefa", "Passo concluído"];
+  /* ---------- relatório anual ---------- */
+  var repState = { year: new Date().getFullYear(), filter: "todas", search: "", month: null };
+  var REP_STATUS = {
+    prazo: "Cumprida no prazo", atraso: "Cumprida com atraso",
+    semprazo: "Cumprida (sem prazo)", semdata: "Cumprida (sem data registrada)",
+    nao: "Não cumprida", aberto: "Em aberto"
+  };
+  function repTitle() {
+    var v = "";
+    try { v = localStorage.getItem("trilha.repTitle") || ""; } catch (e) {}
+    return v.trim() || "Setor de IPTU";
+  }
+  function repFullTitle(year) { return repTitle() + " — Relatório anual de " + year; }
+  function repFileBase(year) {
+    var slug = repTitle().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "trilha";
+    return slug + "-relatorio-anual-" + year;
+  }
   function loadJs(src) {
     return new Promise(function (ok, no) {
       var e = document.createElement("script");
@@ -1609,39 +1681,233 @@
     });
   }
   function brDate(s) { if (!s) return "Sem data"; var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
-  function period(r) {
-    if (!r.from && !r.to) return "Período: todo o histórico";
-    return "Período: " + (r.from ? brDate(r.from) : "início") + " a " + (r.to ? brDate(r.to) : "hoje");
+  function endOfMonth(key) {
+    var y = Number(key.slice(0, 4)), m = Number(key.slice(5, 7));
+    return isoDate(new Date(y, m, 0));
   }
-  function reportData() {
-    var from = $("#rep-from").value, to = $("#rep-to").value, tasks = [], steps = [];
-    var inR = function (d) { return d ? (!from || d >= from) && (!to || d <= to) : !from && !to; };
-    realIds().forEach(function (id) {
-      var t = state.tasks[id], last = 0;
-      t.steps.forEach(function (s) {
-        if (!s.done) return;
-        last = Math.max(last, s.doneAt || 0);
-        var d = s.doneAt ? isoDate(new Date(s.doneAt)) : "";
-        if (inR(d)) steps.push({ d: d, a: t.title || "Sem nome", b: s.text });
-      });
-      if (t.steps.length && pct(t) === 100) {
-        var dd = last ? isoDate(new Date(last)) : "";
-        if (inR(dd)) tasks.push({ d: dd, a: t.title || "Sem nome", b: PRIO[t.prio], c: t.due ? brDate(t.due) : "", e: t.steps.length });
+  function daysBetween(a, b) {
+    var pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+    return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function annualData(year) {
+    var rows = [], yStr = String(year);
+    allTasks().forEach(function (t) {
+      var mensal = isMensal(t);
+      var done = t.steps.length > 0 && pct(t) === 100;
+      var completedMs = t.completedAt || t.steps.reduce(function (m, s) { return Math.max(m, s.doneAt || 0); }, 0);
+      var completedDate = done && completedMs ? isoDate(new Date(completedMs)) : "";
+      var effDue = mensal ? endOfMonth(t.monthlyMonth) : (t.due || "");
+      var createdDate = t.createdAt ? isoDate(new Date(t.createdAt)) : "";
+      var relevant;
+      if (mensal) relevant = t.monthlyMonth.slice(0, 4) === yStr;
+      else if (done) relevant = completedDate ? completedDate.slice(0, 4) === yStr
+        : (effDue.slice(0, 4) === yStr || createdDate.slice(0, 4) === yStr);
+      else relevant = effDue ? effDue.slice(0, 4) === yStr : createdDate.slice(0, 4) === yStr;
+      if (!relevant) return;
+      var status;
+      if (done) {
+        if (!effDue) status = "semprazo";
+        else if (!completedDate) status = "semdata";
+        else status = completedDate <= effDue ? "prazo" : "atraso";
+      } else {
+        status = effDue && effDue < TODAY ? "nao" : "aberto";
       }
+      var monthSrc = mensal ? t.monthlyMonth
+        : done && completedDate ? completedDate.slice(0, 7)
+        : effDue ? effDue.slice(0, 7) : createdDate.slice(0, 7);
+      rows.push({
+        id: t.id, title: t.title || "Sem nome", mensal: mensal,
+        monthlyMonth: t.monthlyMonth || "", prio: PRIO[t.prio] || "",
+        due: effDue, dueLabel: mensal ? "fim de " + monthName(t.monthlyMonth) : (t.due ? brDate(t.due) : "Sem prazo"),
+        completedDate: completedDate, status: status,
+        delay: status === "atraso" ? daysBetween(effDue, completedDate) : 0,
+        pct: pct(t), steps: doneCount(t) + " de " + t.steps.length,
+        month: Number(monthSrc.slice(5, 7)) - 1
+      });
     });
-    var by = function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; };
-    return { tasks: tasks.sort(by), steps: steps.sort(by), from: from, to: to };
+    /* Cópia mensal excluída: o registro do mês fica, a tarefa não. */
+    state.occurrences.forEach(function (o) {
+      if (o.monthKey.slice(0, 4) !== yStr) return;
+      if (o.taskId && getTask(o.taskId)) return;
+      var tpl = state.templates[o.templateId];
+      rows.push({
+        id: "occ-" + o.templateId + "-" + o.monthKey,
+        title: (tpl ? tpl.title : "Mensal") + " - " + monthName(o.monthKey),
+        mensal: true, monthlyMonth: o.monthKey, prio: "Média",
+        due: endOfMonth(o.monthKey), dueLabel: "fim de " + monthName(o.monthKey),
+        completedDate: "", status: o.monthKey < CURRENT_MONTH ? "nao" : "aberto",
+        delay: 0, pct: 0, steps: "excluída", month: Number(o.monthKey.slice(5, 7)) - 1
+      });
+    });
+    rows.sort(function (a, b) {
+      return a.month - b.month || String(a.title).localeCompare(String(b.title), "pt-BR");
+    });
+    var c = { cumpridas: 0, prazo: 0, atraso: 0, semprazo: 0, semdata: 0, nao: 0, aberto: 0 };
+    var months = [];
+    for (var i = 0; i < 12; i++) months.push({ prazo: 0, atraso: 0, semprazo: 0, semdata: 0, nao: 0, aberto: 0, total: 0 });
+    var delaySum = 0;
+    rows.forEach(function (r) {
+      c[r.status]++;
+      if (r.status === "prazo" || r.status === "atraso" || r.status === "semprazo" || r.status === "semdata") c.cumpridas++;
+      if (r.month >= 0 && r.month < 12) { months[r.month][r.status]++; months[r.month].total++; }
+      delaySum += r.delay;
+    });
+    var pontBase = c.prazo + c.atraso;
+    var pontualidade = pontBase ? Math.round(c.prazo / pontBase * 100) : null;
+    var leitura = [];
+    var best = -1, bestVal = -1, worst = -1, worstVal = -1;
+    months.forEach(function (m, idx) {
+      var base = m.prazo + m.atraso;
+      if (base) {
+        var v = m.prazo / base;
+        if (v > bestVal) { bestVal = v; best = idx; }
+      }
+      var aperto = m.atraso + m.nao;
+      if (aperto > worstVal) { worstVal = aperto; worst = idx; }
+    });
+    if (best >= 0) leitura.push("Mês mais pontual: " + MESES[best] + " (" + Math.round(bestVal * 100) + "% no prazo).");
+    if (worst >= 0 && worstVal > 0) leitura.push("Mês mais apertado: " + MESES[worst] + " (" + worstVal + (worstVal === 1 ? " tarefa" : " tarefas") + " com atraso ou não cumprida).");
+    if (c.atraso) leitura.push("Atraso médio das cumpridas fora do prazo: " + Math.max(1, Math.round(delaySum / c.atraso)) + " dia(s).");
+    if (!leitura.length) leitura.push("Ainda sem movimento suficiente neste ano para uma leitura.");
+    var mensais = allTemplates().map(function (tpl) {
+      var cells = [];
+      for (var m = 1; m <= 12; m++) {
+        var key = year + "-" + String(m).padStart(2, "0");
+        var occ = occurrenceOf(tpl.id, key);
+        var copy = copyOf(tpl.id, key);
+        if (copy) cells.push(pct(copy) + "%");
+        else if (occ) cells.push("excluída");
+        else cells.push("—");
+      }
+      return { title: tpl.title || "Sem nome", cells: cells };
+    });
+    return { year: year, rows: rows, counts: c, months: months, pontualidade: pontualidade, leitura: leitura, mensais: mensais };
   }
-  function rowsOf(r) {
-    return {
-      t: r.tasks.map(function (x) { return [brDate(x.d), x.a, x.b, x.c, x.e]; }),
-      s: r.steps.map(function (x) { return [brDate(x.d), x.a, x.b]; })
-    };
+  function repYears() {
+    var set = {};
+    set[new Date().getFullYear()] = 1;
+    allTasks().forEach(function (t) {
+      [t.due, t.monthlyMonth, t.completedAt ? isoDate(new Date(t.completedAt)) : "",
+       t.createdAt ? isoDate(new Date(t.createdAt)) : ""].forEach(function (d) {
+        if (d) set[Number(d.slice(0, 4))] = 1;
+      });
+    });
+    state.occurrences.forEach(function (o) { set[Number(o.monthKey.slice(0, 4))] = 1; });
+    return Object.keys(set).map(Number).sort(function (a, b) { return b - a; });
   }
-  function repSummary() {
-    var r = reportData(), n = r.tasks.length, m = r.steps.length;
-    $("#rep-sum").textContent = n + (n === 1 ? " tarefa concluída" : " tarefas concluídas") + " e " + m + (m === 1 ? " passo" : " passos") + " no período.";
-    return r;
+  function filteredRows(data) {
+    var q = repState.search.trim().toLowerCase();
+    return data.rows.filter(function (r) {
+      if (repState.month != null && r.month !== repState.month) return false;
+      if (q && r.title.toLowerCase().indexOf(q) === -1) return false;
+      if (repState.filter === "todas") return true;
+      if (repState.filter === "cumpridas") return ["prazo", "atraso", "semprazo", "semdata"].indexOf(r.status) >= 0;
+      return r.status === repState.filter;
+    });
+  }
+  function renderAnnual() {
+    var data = annualData(repState.year);
+    var c = data.counts;
+    $("#rep-title").textContent = repFullTitle(repState.year);
+    var parcial = repState.year === new Date().getFullYear();
+    $("#rep-emitted").textContent = "Emitido em " + brDate(TODAY) + (parcial ? " (ano até aqui)" : " (ano fechado)");
+    var nameIn = $("#rep-name");
+    if (document.activeElement !== nameIn) nameIn.value = repTitle();
+    var yearSel = $("#rep-year");
+    yearSel.replaceChildren.apply(yearSel, repYears().map(function (y) {
+      return h("option", { value: String(y), selected: y === repState.year }, String(y));
+    }));
+    yearSel.value = String(repState.year);
+
+    var cards = [
+      ["Cumpridas no ano", c.cumpridas, ""],
+      ["Pontualidade", data.pontualidade == null ? "—" : data.pontualidade + "%", "ok"],
+      ["No prazo", c.prazo, "ok"],
+      ["Com atraso", c.atraso, "warn"],
+      ["Não cumpridas", c.nao, "bad"],
+      ["Em aberto", c.aberto, ""]
+    ];
+    var yearPct = parcial
+      ? Math.round((daysBetween(repState.year + "-01-01", TODAY) + 1) / (daysBetween(repState.year + "-01-01", repState.year + "-12-31") + 1) * 100)
+      : 100;
+    var maxMonth = Math.max(1, Math.max.apply(null, data.months.map(function (m) { return m.total; })));
+    var chart = h("div", { class: "rep-chart", role: "group", "aria-label": "Tarefas mês a mês" },
+      data.months.map(function (m, idx) {
+        var segs = ["prazo", "atraso", "semprazo", "nao", "aberto"].filter(function (k) { return m[k] > 0; })
+          .map(function (k) {
+            return h("i", { class: "seg " + k, style: "height:" + Math.max(4, m[k] / maxMonth * 112) + "px" });
+          });
+        return h("button", {
+          class: "rep-month", type: "button", "aria-pressed": String(repState.month === idx),
+          title: MESES[idx] + ": " + m.total + " tarefa(s)",
+          onclick: function () { repState.month = repState.month === idx ? null : idx; renderAnnual(); }
+        }, h("span", { class: "col" }, segs), h("span", { text: MESES[idx].slice(0, 3) }));
+      }));
+    var defs = [["todas", "Todas"], ["cumpridas", "Cumpridas"], ["prazo", "No prazo"],
+                ["atraso", "Com atraso"], ["nao", "Não cumpridas"], ["aberto", "Em aberto"]];
+    var filters = h("div", { class: "filters", role: "group", "aria-label": "Filtrar relatório" },
+      defs.map(function (d) {
+        return h("button", {
+          class: "chip", type: "button", "aria-pressed": String(repState.filter === d[0]),
+          onclick: function () { repState.filter = d[0]; renderAnnual(); }
+        }, d[1]);
+      }),
+      repState.month != null ? h("button", {
+        class: "chip", type: "button", "aria-pressed": "true",
+        onclick: function () { repState.month = null; renderAnnual(); }
+      }, MESES[repState.month] + " ✕") : null);
+    var list = filteredRows(data);
+    var listEl = list.length ? h("div", { class: "rep-list" }, list.map(function (r) {
+      var tagCls = r.status === "prazo" ? "tag ok" : r.status === "atraso" ? "tag warn"
+        : r.status === "nao" ? "tag bad" : "tag";
+      var sub = [];
+      sub.push(r.mensal ? "Mensal · " + monthName(r.monthlyMonth) : "Prazo: " + r.dueLabel);
+      if (r.completedDate) sub.push("concluída em " + brDate(r.completedDate));
+      if (r.delay) sub.push(r.delay + " dia(s) de atraso");
+      sub.push(r.steps + " passos");
+      return h("div", { class: "rep-row" },
+        h("div", { class: "rep-row-main" },
+          h("div", { class: "rep-row-title", text: r.title }),
+          h("div", { class: "rep-row-sub", text: sub.join(" · ") })),
+        h("span", { class: tagCls + " rep-tag", text: REP_STATUS[r.status] }));
+    })) : h("div", { class: "empty", text: "Nenhuma tarefa neste recorte." });
+    var mensaisEl = data.mensais.length ? h("div", { class: "rep-table-wrap" },
+      h("table", { class: "rep-table" },
+        h("thead", null, h("tr", null, h("th", { text: "Mensal" }),
+          MESES.map(function (m) { return h("th", { text: m.slice(0, 3) }); }))),
+        h("tbody", null, data.mensais.map(function (m) {
+          return h("tr", null, h("td", { text: m.title }),
+            m.cells.map(function (cell) { return h("td", { text: cell }); }));
+        })))) : h("p", { class: "hint", text: "Nenhuma tarefa mensal cadastrada." });
+
+    $("#rep-body").replaceChildren(
+      h("div", { class: "rep-cards" }, cards.map(function (card) {
+        return h("div", { class: "rep-card " + card[2] },
+          h("b", { text: String(card[1]) }), h("span", { text: card[0] }));
+      })),
+      h("div", null,
+        h("div", { class: "rep-yearbar" }, h("i", { style: "width:" + yearPct + "%" })),
+        h("p", { class: "hint", text: parcial ? yearPct + "% do ano já passou." : "Ano fechado." })),
+      h("h3", { class: "rep-sec", text: "Mês a mês" }),
+      chart,
+      h("div", { class: "rep-legend" },
+        h("span", null, h("i", { class: "seg prazo" }), "No prazo"),
+        h("span", null, h("i", { class: "seg atraso" }), "Com atraso"),
+        h("span", null, h("i", { class: "seg nao" }), "Não cumprida"),
+        h("span", null, h("i", { class: "seg aberto" }), "Em aberto / sem prazo")),
+      h("h3", { class: "rep-sec", text: "Leitura do ano" }),
+      h("div", null, data.leitura.map(function (l) { return h("p", { class: "hint", text: l }); })),
+      h("h3", { class: "rep-sec", text: repState.month != null ? "Tarefas de " + MESES[repState.month] + " de " + repState.year : "Tarefas do ano" }),
+      filters,
+      listEl,
+      h("h3", { class: "rep-sec", text: "Desempenho das mensais" }),
+      mensaisEl,
+      h("p", { class: "rep-rules", text: "Como conta: no prazo é concluir até a data do prazo (mensal, até o fim do mês dela). Cumprida sem prazo entra nas cumpridas, mas fora da pontualidade. Não cumprida é prazo vencido e ainda aberta, ou cópia mensal excluída/não concluída no mês. Em aberto é o que ainda está por vencer e não conta como não cumprida. Tarefa antiga concluída sem data registrada entra como cumprida, sem inventar pontualidade." })
+    );
+    $("#rep-sum").textContent = data.rows.length + " tarefa(s) no ano · " + c.cumpridas + " cumprida(s) · " +
+      (data.pontualidade == null ? "sem base de pontualidade" : data.pontualidade + "% no prazo") +
+      " · " + c.nao + " não cumprida(s) · " + c.aberto + " em aberto.";
+    return data;
   }
   function saveFile(name, blob) {
     var a = document.createElement("a");
@@ -1649,22 +1915,56 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
+  function annualSummaryRows(data) {
+    var c = data.counts;
+    return [
+      [repFullTitle(data.year)],
+      ["Emitido em", brDate(TODAY)],
+      [],
+      ["Resumo", "Quantidade"],
+      ["Cumpridas no ano", c.cumpridas],
+      ["Cumpridas no prazo", c.prazo],
+      ["Pontualidade", data.pontualidade == null ? "—" : data.pontualidade + "%"],
+      ["Cumpridas com atraso", c.atraso],
+      ["Cumpridas sem prazo", c.semprazo],
+      ["Cumpridas sem data registrada", c.semdata],
+      ["Não cumpridas", c.nao],
+      ["Em aberto", c.aberto],
+      [],
+      ["Leitura do ano"]
+    ].concat(data.leitura.map(function (l) { return [l]; }));
+  }
+  function annualTaskRows(data) {
+    return data.rows.map(function (r) {
+      return [r.title, r.mensal ? "Mensal" : "Comum", REP_STATUS[r.status],
+        r.due ? brDate(r.due) : "Sem prazo",
+        r.completedDate ? brDate(r.completedDate) : "",
+        r.delay || "", r.pct + "%", r.steps];
+    });
+  }
   async function exportXlsx() {
-    var r = rowsOf(repSummary());
+    var data = renderAnnual();
     try {
       if (!window.XLSX) await loadJs("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
     } catch (e) { $("#rep-sum").textContent = "Não foi possível carregar o gerador de Excel. Verifique a conexão."; return; }
     var wb = XLSX.utils.book_new();
-    var a = XLSX.utils.aoa_to_sheet([T_HEAD].concat(r.t)), b = XLSX.utils.aoa_to_sheet([S_HEAD].concat(r.s));
-    a["!cols"] = [{ wch: 18 }, { wch: 46 }, { wch: 12 }, { wch: 12 }, { wch: 8 }];
-    b["!cols"] = [{ wch: 12 }, { wch: 40 }, { wch: 60 }];
-    XLSX.utils.book_append_sheet(wb, a, "Tarefas concluídas");
-    XLSX.utils.book_append_sheet(wb, b, "Passos por dia");
+    var a = XLSX.utils.aoa_to_sheet(annualSummaryRows(data));
+    a["!cols"] = [{ wch: 34 }, { wch: 16 }];
+    var head = ["Tarefa", "Tipo", "Situação", "Prazo", "Concluída em", "Dias de atraso", "Progresso", "Passos"];
+    var b = XLSX.utils.aoa_to_sheet([head].concat(annualTaskRows(data)));
+    b["!cols"] = [{ wch: 46 }, { wch: 10 }, { wch: 28 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 12 }];
+    var mHead = ["Mensal"].concat(MESES.map(function (m) { return m.slice(0, 3); }));
+    var mRows = data.mensais.map(function (m) { return [m.title].concat(m.cells); });
+    var mc = XLSX.utils.aoa_to_sheet([mHead].concat(mRows.length ? mRows : [["Nenhuma mensal cadastrada"]]));
+    mc["!cols"] = [{ wch: 34 }].concat(MESES.map(function () { return { wch: 9 }; }));
+    XLSX.utils.book_append_sheet(wb, a, "Resumo");
+    XLSX.utils.book_append_sheet(wb, b, "Tarefas");
+    XLSX.utils.book_append_sheet(wb, mc, "Mensais");
     var out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    saveFile("relatorio-tarefas-" + TODAY + ".xlsx", new Blob([out], { type: "application/octet-stream" }));
+    saveFile(repFileBase(data.year) + ".xlsx", new Blob([out], { type: "application/octet-stream" }));
   }
   async function exportPdf() {
-    var res = repSummary(), r = rowsOf(res);
+    var data = renderAnnual();
     try {
       if (!window.jspdf) {
         await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
@@ -1672,18 +1972,67 @@
       }
     } catch (e) { $("#rep-sum").textContent = "Não foi possível carregar o gerador de PDF. Verifique a conexão."; return; }
     var doc = new window.jspdf.jsPDF(), head = { fillColor: [53, 88, 232] };
-    doc.setFontSize(16); doc.text("Relatório de tarefas", 14, 18);
-    doc.setFontSize(10); doc.text(period(res) + "  |  gerado em " + brDate(TODAY), 14, 25);
-    doc.autoTable({ startY: 30, head: [T_HEAD], body: r.t.length ? r.t : [["Nenhuma tarefa concluída no período", "", "", "", ""]], headStyles: head, styles: { fontSize: 9 } });
-    var y = doc.lastAutoTable.finalY + 12;
-    if (y > 260) { doc.addPage(); y = 20; }
-    doc.setFontSize(13); doc.text("Passos concluídos por dia", 14, y);
-    doc.autoTable({ startY: y + 4, head: [S_HEAD], body: r.s.length ? r.s : [["Nenhum passo no período", "", ""]], headStyles: head, styles: { fontSize: 9 } });
-    saveFile("relatorio-tarefas-" + TODAY + ".pdf", doc.output("blob"));
+    var margin = { top: 18, bottom: 18, left: 14, right: 14 };
+    doc.setFontSize(16); doc.text(repFullTitle(data.year), 14, 18);
+    doc.setFontSize(10);
+    doc.text("Emitido em " + brDate(TODAY) + (data.year === new Date().getFullYear() ? " (ano até aqui)" : " (ano fechado)"), 14, 25);
+    var sum = annualSummaryRows(data).slice(3);
+    doc.autoTable({
+      startY: 30, margin: margin,
+      head: [sum[0]], body: sum.slice(1).map(function (r) { return [r[0] || "", r[1] == null ? "" : r[1]]; }),
+      headStyles: head, styles: { fontSize: 9 }
+    });
+    var y = doc.lastAutoTable.finalY + 10;
+    if (y > 250) { doc.addPage(); y = 20; }
+    doc.setFontSize(13); doc.text("Tarefas do ano", 14, y);
+    var tHead = ["Tarefa", "Situação", "Prazo", "Concluída em", "Atraso (dias)"];
+    var tBody = data.rows.map(function (r) {
+      return [r.title, REP_STATUS[r.status], r.due ? brDate(r.due) : "Sem prazo",
+        r.completedDate ? brDate(r.completedDate) : "—", r.delay || "—"];
+    });
+    doc.autoTable({
+      startY: y + 4, margin: margin, head: [tHead],
+      body: tBody.length ? tBody : [["Nenhuma tarefa neste ano", "", "", "", ""]],
+      headStyles: head, styles: { fontSize: 9 }
+    });
+    y = doc.lastAutoTable.finalY + 10;
+    if (y > 250) { doc.addPage(); y = 20; }
+    doc.setFontSize(13); doc.text("Desempenho das mensais", 14, y);
+    var mHead = ["Mensal"].concat(MESES.map(function (m) { return m.slice(0, 3); }));
+    var mBody = data.mensais.map(function (m) { return [m.title].concat(m.cells); });
+    doc.autoTable({
+      startY: y + 4, margin: margin, head: [mHead],
+      body: mBody.length ? mBody : [["Nenhuma mensal cadastrada"]],
+      headStyles: head, styles: { fontSize: 8 }
+    });
+    /* Marca discreta à direita no topo e páginas numeradas como livro,
+       em todas as páginas. */
+    var total = doc.getNumberOfPages();
+    var pageW = doc.internal.pageSize.getWidth();
+    var pageH = doc.internal.pageSize.getHeight();
+    for (var pg = 1; pg <= total; pg++) {
+      doc.setPage(pg);
+      doc.setFontSize(10);
+      doc.setTextColor(170, 178, 195);
+      doc.text("Trilha", pageW - 14, 12, { align: "right" });
+      doc.setFontSize(9);
+      doc.setTextColor(140, 148, 165);
+      doc.text("Página " + pg + " de " + total, pageW / 2, pageH - 10, { align: "center" });
+      doc.setTextColor(0, 0, 0);
+    }
+    saveFile(repFileBase(data.year) + ".pdf", doc.output("blob"));
   }
-  $("#btn-rep").addEventListener("click", function () { repSummary(); $("#rep").showModal(); });
-  $("#rep-from").addEventListener("change", repSummary);
-  $("#rep-to").addEventListener("change", repSummary);
+  $("#btn-rep").addEventListener("click", function () { renderAnnual(); $("#rep").showModal(); });
+  $("#rep-name").addEventListener("input", function () {
+    try { localStorage.setItem("trilha.repTitle", $("#rep-name").value); } catch (e) {}
+    renderAnnual();
+  });
+  $("#rep-year").addEventListener("change", function () {
+    repState.year = Number($("#rep-year").value); repState.month = null; renderAnnual();
+  });
+  $("#rep-search").addEventListener("input", function () {
+    repState.search = $("#rep-search").value; renderAnnual();
+  });
   $("#rep-xlsx").addEventListener("click", exportXlsx);
   $("#rep-pdf").addEventListener("click", exportPdf);
   $("#rep-close").addEventListener("click", function () { $("#rep").close(); });

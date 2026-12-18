@@ -125,3 +125,25 @@ create policy "monthly_occurrences_update_own" on public.monthly_occurrences
 drop policy if exists "monthly_occurrences_delete_own" on public.monthly_occurrences;
 create policy "monthly_occurrences_delete_own" on public.monthly_occurrences
   for delete using (auth.uid() = user_id);
+
+-- ===== Relatório anual =====
+-- Data em que a tarefa foi concluída (último passo marcado).
+-- Preenchida pelo site ao concluir e limpa ao reabrir.
+alter table public.tasks
+  add column if not exists completed_at timestamptz;
+
+-- Histórico antigo: recupera a data do último passo marcado.
+update public.tasks t
+set completed_at = to_timestamp(
+  (select max((s->>'doneAt')::bigint)
+     from jsonb_array_elements(t.steps) s
+    where coalesce((s->>'done')::boolean, false)
+      and coalesce((s->>'doneAt')::bigint, 0) > 0) / 1000.0)
+where t.completed_at is null
+  and jsonb_array_length(t.steps) > 0
+  and not exists (
+    select 1 from jsonb_array_elements(t.steps) s
+     where not coalesce((s->>'done')::boolean, false))
+  and exists (
+    select 1 from jsonb_array_elements(t.steps) s
+     where coalesce((s->>'doneAt')::bigint, 0) > 0);
